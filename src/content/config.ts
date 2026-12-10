@@ -53,10 +53,12 @@ const dataReleaseCards = defineCollection({
         models: z.array(z.any()),
         enrichmentStats: z.any().optional(),
       }),
-      langident: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
+      langident: z
+        .object({
+          models: z.array(z.any()),
+          enrichmentStats: z.any().optional(),
+        })
+        .optional(),
       textreuse: z.object({
         models: z.array(z.any()),
         enrichmentStats: z.any().optional(),
@@ -65,18 +67,22 @@ const dataReleaseCards = defineCollection({
         models: z.array(z.any()),
         enrichmentStats: z.any().optional(),
       }),
-      newsagencies: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
+      newsagencies: z
+        .object({
+          models: z.array(z.any()),
+          enrichmentStats: z.any().optional(),
+        })
+        .optional(),
       topics: z.object({
         models: z.array(z.any()),
         enrichmentStats: z.any().optional(),
       }),
-      ocrqa: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
+      ocrqa: z
+        .object({
+          models: z.array(z.any()),
+          enrichmentStats: z.any().optional(),
+        })
+        .optional(),
       embImages: z.object({
         models: z.array(z.any()),
         enrichmentStats: z.any().optional(),

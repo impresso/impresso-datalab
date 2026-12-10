@@ -1,19 +1,52 @@
 #!/usr/bin/env sh
 set -e
 
+echo ""
+echo "======================================"
+echo "        PRE-PUSH VALIDATION"
+echo "======================================"
+
+# Load NVM if available
 export NVM_DIR="$HOME/.nvm"
 
 if [ -s "$NVM_DIR/nvm.sh" ]; then
-  . "$NVM_DIR/nvm.sh"
-  nvm use --silent || exit 1
+    . "$NVM_DIR/nvm.sh"
+    nvm use --silent
 else
-  echo "NVM not found. Using system Node.js and npm."
+    echo "[WARN] NVM not found. Using system Node.js."
 fi
 
+# Check dependencies
 if ! command -v npm >/dev/null 2>&1; then
-  echo "Error: npm not found."
-  exit 1
+    echo "[ERROR] npm not found. Aborting push."
+    exit 1
 fi
 
+echo ""
+echo "[INFO] Node: $(node --version)"
+echo "[INFO] NPM:  $(npm --version)"
+
+# Lint
+echo ""
+echo "[1/3] Running ESLint..."
+npm run lint
+echo "[PASS] Lint completed."
+
+# Tests
+echo ""
+echo "[2/3] Running tests..."
 npm test
+echo "[PASS] Tests completed."
+
+# Checks
+echo ""
+echo "[3/3] Running checks..."
 npm run check
+echo "[PASS] Checks completed."
+
+echo ""
+echo "======================================"
+echo "       ALL CHECKS PASSED!"
+echo "       PUSH ALLOWED"
+echo "======================================"
+echo ""
