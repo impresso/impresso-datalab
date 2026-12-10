@@ -8,8 +8,15 @@ import { fileURLToPath } from "node:url"
 export const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 export const projectRoot = resolve(scriptDirectory, "..")
 
+interface EnvOptions {
+  loadDotenv?: boolean
+  onSource?: (key: string, source: string) => void
+}
+
 export function getEnvVariables<const Keys extends readonly string[]>(
   keys: Keys,
+  allowEmpty?: false,
+  options?: EnvOptions,
 ): Record<Keys[number], string>
 export function getEnvVariables<const Keys extends readonly string[]>(
   keys: Keys,
@@ -18,6 +25,7 @@ export function getEnvVariables<const Keys extends readonly string[]>(
 export function getEnvVariables<const Keys extends readonly string[]>(
   keys: Keys,
   allowEmpty: boolean = false,
+  options?: EnvOptions,
 ) {
   const nodeEnv = process.env.NODE_ENV
 
@@ -32,10 +40,31 @@ export function getEnvVariables<const Keys extends readonly string[]>(
       : []),
   ]
 
-  dotenv.config({
-    path: envPaths,
-    override: true,
-  })
+  const fileEnv: Record<string, string> = {}
+  const fileSources: Record<string, string> = {}
+  if (options?.loadDotenv !== false) {
+    for (const path of envPaths) {
+      const { parsed } = dotenv.config({
+        path,
+        override: true,
+        processEnv: fileEnv,
+      })
+      for (const key of keys) {
+        if (parsed && Object.hasOwn(parsed, key)) {
+          fileSources[key] = path
+        }
+      }
+    }
+  }
+
+  for (const key of keys) {
+    if (process.env[key] !== undefined) {
+      options?.onSource?.(key, "environment")
+    } else if (fileSources[key]) {
+      options?.onSource?.(key, fileSources[key])
+    }
+  }
+  dotenv.populate(process.env, fileEnv)
 
   const envVars = {} as Record<Keys[number], string | undefined>
   keys.forEach((key: Keys[number]) => {
@@ -71,6 +100,7 @@ export const getResourceWithBearerToken = async <T>(
   url: string,
   token: string,
   filepath: string,
+  options?: { quiet?: boolean; maxRedirects?: number },
 ): Promise<T> => {
   if (!token) {
     throw new Error("No token provided for getResourceWithBearerToken")
@@ -83,6 +113,7 @@ export const getResourceWithBearerToken = async <T>(
   }
   return axios<T>({
     url,
+    maxRedirects: options?.maxRedirects,
     headers: {
       Authorization: `token ${token.trim()}`,
     },
@@ -93,13 +124,15 @@ export const getResourceWithBearerToken = async <T>(
         ? responseData.length
         : "N/A"
 
-      console.log(
-        "\n[getResourceWithBearerToken] \n - requesting url: \n  ",
-        url,
-      )
-      console.log("   using token:", token ? "YES" : "NO")
-      console.log("   received (length/items):", dataLength, "\n")
-      console.log("   writing response data to file:", filepath, "\n")
+      if (!options?.quiet) {
+        console.log(
+          "\n[getResourceWithBearerToken] \n - requesting url: \n  ",
+          url,
+        )
+        console.log("   using token:", token ? "YES" : "NO")
+        console.log("   received (length/items):", dataLength, "\n")
+        console.log("   writing response data to file:", filepath, "\n")
+      }
 
       // Pass the original data (T) through the next .then()
       writeFileSync(filepath, JSON.stringify(responseData, null, 2))
@@ -110,12 +143,14 @@ export const getResourceWithBearerToken = async <T>(
       const tokenBeginAndEnd = token
         ? `${token.substring(0, 4)}...${token.substring(token.length - 4)}`
         : "NO TOKEN"
-      console.error(
-        "\x1b[31m%s\x1b[0m",
-        `Error fetching datasets:\n${errorMessage}\n  - url: ${url}\n`,
-        ` - ${token ? "using token: YES" : "without token"}\n`,
-        ` - token: ${tokenBeginAndEnd}\n`,
-      )
+      if (!options?.quiet) {
+        console.error(
+          "\x1b[31m%s\x1b[0m",
+          `Error fetching datasets:\n${errorMessage}\n  - url: ${url}\n`,
+          ` - ${token ? "using token: YES" : "without token"}\n`,
+          ` - token: ${tokenBeginAndEnd}\n`,
+        )
+      }
       throw err
     })
 }
