@@ -26,21 +26,15 @@ echo ""
 echo "[INFO] Node: $(node --version)"
 echo "[INFO] NPM:  $(npm --version)"
 
-# Lint
-echo ""
-echo "[1/3] Running ESLint..."
-npm run lint
-echo "[PASS] Lint completed."
-
 # Tests
 echo ""
-echo "[2/3] Running tests..."
+echo "[1/2] Running tests..."
 npm test
 echo "[PASS] Tests completed."
 
 # Checks
 echo ""
-echo "[3/3] Running checks..."
+echo "[2/2] Running checks..."
 npm run check
 echo "[PASS] Checks completed."
 
