@@ -12,7 +12,7 @@
  *   HF_TOKEN  – Hugging Face token (increases API rate limits)
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { stringify } from "yaml"
 import { projectRoot } from "./utils"

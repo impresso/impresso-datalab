@@ -64,7 +64,7 @@ export function getEnvVariables<const Keys extends readonly string[]>(
       options?.onSource?.(key, fileSources[key])
     }
   }
-  dotenv.populate(process.env, fileEnv)
+  dotenv.populate(process.env as Record<string, string>, fileEnv)
 
   const envVars = {} as Record<Keys[number], string | undefined>
   keys.forEach((key: Keys[number]) => {

@@ -93,7 +93,8 @@
   "overrides": {
     "@astrolib/seo": {
       "astro": "$astro"
-    }
+    },
+    "@astrojs/astro2tsx": "0.1.5"
   },
   "msw": {
     "workerDirectory": [
