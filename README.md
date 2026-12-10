@@ -94,6 +94,12 @@ Required environment variables:
 - `DATA_RELEASE_CARD_URLS`
 - `DATASETS_URL`
 
+For local updates, shell environment variables take precedence over dotenv
+files. Otherwise, `GITHUB_TOKEN` comes from the last matching file among
+`.env`, `.env.local`, `.env.<NODE_ENV>`, and `.env.<NODE_ENV>.local`. The last
+two are considered only when `NODE_ENV` is set. The release card script prints
+which source supplied the token.
+
 Run both updates together:
 
 ```bash
@@ -101,6 +107,14 @@ npm run update-data-release-cards && npm run update-datasets
 ```
 
 The repository also includes a manual GitHub Actions workflow at `.github/workflows/update-content-collections.yml` (triggered with `workflow_dispatch`). It runs both scripts and commits/pushes resulting content changes. The workflow expects the `PAT_GITHUB_TOKEN` repository secret.
+
+To update release cards alone, run the manual **Update Corpus Release Cards**
+workflow. Configure the `DATA_RELEASE_CARD_URLS` repository variable with direct
+HTTPS `raw.githubusercontent.com` JSON URLs and the `PAT_GITHUB_TOKEN` secret
+with read-only access to the source repositories. The workflow does not follow
+redirects and commits only release card files after all URLs succeed.
+See the [release card update guide](docs/specs/update-release-cards.md) for
+local and GitHub instructions.
 
 ## Support
 
