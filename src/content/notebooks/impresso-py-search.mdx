@@ -3,8 +3,8 @@ title: A quick guide to searching with Impresso library
 githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/starter/search_ImpressoAPI.ipynb
 authors:
   - impresso-team
-sha: fb6ff6a3d3f3fbeaaaee870c37520bc389d1c93e
-date: 2026-04-10T14:45:11Z
+sha: 7c77496ce10202b8ad19a90d088a95f4aa18ef24
+date: 2026-06-02T07:12:36Z
 googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/starter/search_ImpressoAPI.ipynb
 links:
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
@@ -97,15 +97,7 @@ Run the following cell to install the `impresso` python library. You may need to
 
 {/* cell:5 cell_type:code */}
 ```python
-from packaging.version import Version
-
-MIN_VERSION = "0.9.15"
-try:
-    from impresso import version
-    assert Version(version) >= Version(MIN_VERSION)
-    print(f"✔ impresso {version} is installed and up to date.")
-except (ImportError, AssertionError):
-    %pip install --upgrade --force-reinstall impresso
+!pip install impresso
 ```
 
 {/* cell:6 cell_type:markdown */}

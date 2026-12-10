@@ -3,8 +3,8 @@ title: Exploring Entity Co-occurrence Networks
 githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/entity_network.ipynb
 authors:
   - impresso-team
-sha: fb6ff6a3d3f3fbeaaaee870c37520bc389d1c93e
-date: 2026-04-10T14:45:11Z
+sha: cd9ec90daefd8fecc75b1e9e47de5c244d7b6870
+date: 2026-10-21T12:59:16Z
 langModel: En
 googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/explore-vis/entity_network.ipynb
 links:
@@ -129,15 +129,7 @@ Install dependencies:
 
 {/* cell:8 cell_type:code */}
 ```python
-from packaging.version import Version
-
-MIN_VERSION = "0.9.15"
-try:
-    from impresso import version
-    assert Version(version) >= Version(MIN_VERSION)
-    print(f"✔ impresso {version} is installed and up to date.")
-except (ImportError, AssertionError):
-    %pip install --upgrade --force-reinstall impresso
+%pip install impresso
 ```
 
 {/* cell:9 cell_type:markdown */}

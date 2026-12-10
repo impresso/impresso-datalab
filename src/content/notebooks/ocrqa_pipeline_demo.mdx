@@ -3,8 +3,8 @@ githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/anno
 authors:
   - impresso-team
 title: OCR Quality Assessment with impresso-pipelines Package
-sha: 84cb15d4b5b16b5a418b60f53bf56ea9a6885ed6
-date: 2025-09-29T14:39:36Z
+sha: 0ffb9945d2abd6f4cedf2a41ce38a7e3478172f7
+date: 2026-10-23T10:13:04Z
 links:
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
     label: report a problem
@@ -115,6 +115,16 @@ First, start by installing `impresso-pipelines` package.
 
 {/* cell:5 cell_type:code */}
 ```python
+# Python 3.13+: include a missing C++ header when pip builds floret from source.
+# Python 3.12 normally uses a prebuilt wheel and needs no workaround.
+import os
+import sys
+
+if sys.version_info >= (3, 13):
+    os.environ["CXXFLAGS"] = (
+        os.environ.get("CXXFLAGS", "") + " -include cstdint"
+    ).strip()
+
 %pip install "impresso_pipelines[ocrqa]"
 ```
 
