@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+set -e
+
+export NVM_DIR="$HOME/.nvm"
+
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  . "$NVM_DIR/nvm.sh"
+  nvm use --silent || exit 1
+else
+  echo "NVM not found. Using system Node.js and npm."
+fi
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "Error: npm not found."
+  exit 1
+fi
+
+npm test
+npm run check
