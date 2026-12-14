@@ -28,18 +28,29 @@ export const extractMdFromIpynbCells = (
           .replace(regex, "\n")
           .replace(/<\/br\s*>/gi, "\n")
           .replace(/<!--[\s\S]*?-->/g, "") // remove html comments
+          .replace(/<--/g, "&lt;--") // keep text arrows valid in MDX
         return `{/* cell:${i} cell_type:${cell.cell_type} */}\n${transformedSource}\n`
       }
       return `{/* cell:${i} cell_type:${cell.cell_type} */}\n\`\`\`${language}\n${source}\n\`\`\`\n`
     })
     .join("\n")
 
-  // extract markdown links with label using regex, then puth them in a object {href, label}
+  // Extract only usable web links, not template placeholders or embedded data.
   const links = []
   const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g
   let match
   while ((match = linkRegex.exec(content))) {
-    links.push({ href: match[2], label: match[1] })
+    const href = match[2]
+    if (!/^https?:\/\//i.test(href) || /[\s{}]/.test(href)) continue
+
+    try {
+      const url = new URL(href)
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        links.push({ href, label: match[1] })
+      }
+    } catch {
+      // Ignore malformed URLs without changing the notebook content.
+    }
   }
 
   return {
