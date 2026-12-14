@@ -24,7 +24,7 @@ const ChangePlanRequestForm: React.FC<ChangePlanRequestFormProps> = ({
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<string | undefined>(plan)
 
-  const handleOnSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOnSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     console.info("[ChangePlanRequestForm] @handleOnSubmit", selectedPlan)
     if (selectedPlan) {

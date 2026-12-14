@@ -201,7 +201,7 @@ export type DataReleaseCard = {
       models: any[]
       enrichmentStats?: any
     }
-    langident: {
+    langident?: {
       models: any[]
       enrichmentStats?: any
     }
@@ -213,7 +213,7 @@ export type DataReleaseCard = {
       models: any[]
       enrichmentStats?: any
     }
-    newsagencies: {
+    newsagencies?: {
       models: any[]
       enrichmentStats?: any
     }
@@ -221,7 +221,7 @@ export type DataReleaseCard = {
       models: any[]
       enrichmentStats?: any
     }
-    ocrqa: {
+    ocrqa?: {
       models: any[]
       enrichmentStats?: any
     }

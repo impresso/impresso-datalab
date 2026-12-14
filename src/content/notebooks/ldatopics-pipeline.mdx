@@ -3,8 +3,8 @@ githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/anno
 authors:
   - impresso-team
 title: LDA Topics with impresso-pipelines Package
-sha: b4f92d6637ffcb77c5451cd15de37433bff562f0
-date: 2025-09-05T14:55:47Z
+sha: 0ffb9945d2abd6f4cedf2a41ce38a7e3478172f7
+date: 2026-10-23T10:13:04Z
 links:
   - href: https://pypi.org/project/impresso-pipelines/
     label: impresso-pipelines
@@ -130,6 +130,16 @@ First, start by installing `impresso-pipelines` package. Please note that if you
 
 {/* cell:5 cell_type:code */}
 ```python
+# Python 3.13+: include a missing C++ header when pip builds floret from source.
+# Python 3.12 normally uses a prebuilt wheel and needs no workaround.
+import os
+import sys
+
+if sys.version_info >= (3, 13):
+    os.environ["CXXFLAGS"] = (
+        os.environ.get("CXXFLAGS", "") + " -include cstdint"
+    ).strip()
+
 %pip install impresso_pipelines[ldatopics]
 ```
 
@@ -152,12 +162,23 @@ Once you initialize the pipeline, you can simply provide the text you'd like to 
 
 {/* cell:9 cell_type:code */}
 ```python
-text = """La vie dans un petit village est paisible et rythmée par les saisons.
-Chaque matin, les habitants se saluent en se croisant dans les rues étroites,
-et l’odeur du pain frais s’échappant de la boulangerie emplit l’air. Les enfants
-vont à l’école à pied, les commerçants ouvrent leurs boutiques, et les anciens
-s’assoient sur les bancs pour discuter de la pluie et du beau temps. Ici, tout
-le monde se connaît, et l’entraide fait partie du quotidien."""
+text = """BÉLIER ( 21. 3-20. 4)
+Amour : vous vous montrez beaucoup plus sélectif que
+d'habitude dans le choix de vos relations et ce n'est pas
+plus mal. Travail-Argent : vous avez tout intérêt à
+mettre le nez dans vos comptes et à résoudre, si vous en
+avez, quelques problèmes financiers. Santé :
+occupezvous de votre peau.
+TAUREAU ( 21. 4-21. 5)
+Amour : vos rêveries vous poussent à envisager des
+remises en question. C’est un progrès. Travail-Argent :
+le cours régulier de vos activités ne vous suffit plus.
+Vous cherchez de nouveaux centres d’intérêts. Votre
+énergie vous permettra d'abattre des montagnes. Santé :
+mangez plus souvent des légumes.
+GÉMEAUX ( 22. 5-21. 6)
+Amour : votre entourage apprécie de moins en moins
+votre autoritarisme. Travail-Argent : risques de"""
 ```
 
 {/* cell:10 cell_type:markdown */}

@@ -1,0 +1,55 @@
+name: Update Corpus Release Cards
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-release-cards-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-release-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 25
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate release card URLs
+        env:
+          DATA_RELEASE_CARD_URLS: ${{ vars.DATA_RELEASE_CARD_URLS }}
+        run: |
+          node <<'NODE'
+          const urls = (process.env.DATA_RELEASE_CARD_URLS || "").split(",")
+          for (const entry of urls) {
+            try {
+              const value = entry.trim()
+              const url = new URL(value)
+              if (url.protocol !== "https:" || url.hostname !== "raw.githubusercontent.com" ||
+                  url.port || url.username || url.password || !value.endsWith(".json") ||
+                  url.search || url.hash) {
+                throw new Error("Invalid URL")
+              }
+            } catch {
+              console.error("DATA_RELEASE_CARD_URLS must contain direct HTTPS raw.githubusercontent.com JSON URLs.")
+              process.exit(1)
+            }
+          }
+          NODE
+      - name: Update corpus release cards
+        env:
+          DATA_RELEASE_CARD_URLS: ${{ vars.DATA_RELEASE_CARD_URLS }}
+          GITHUB_TOKEN: ${{ secrets.PAT_GITHUB_TOKEN }}
+        run: npm run update-data-release-cards
+      - name: Commit and push release cards
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "Update corpus release cards"
+          file_pattern: src/content/dataReleaseCards/*.json

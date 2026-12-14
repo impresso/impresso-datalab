@@ -1,5 +1,6 @@
-import { z, defineCollection, reference } from "astro:content"
+import { defineCollection, reference } from "astro:content"
 import { glob, file } from "astro/loaders"
+import { z } from "astro/zod"
 import {
   Requirements,
   Features,
@@ -9,7 +10,7 @@ import {
   NotebookLevels,
   NotebookLevelBeginner,
   Plans,
-} from "../constants"
+} from "./constants"
 
 const datasets = defineCollection({
   loader: file("src/content/datasets.json"),
@@ -32,6 +33,12 @@ const datasets = defineCollection({
   }),
 })
 
+// shared shape of every entry in impressoEnrichments
+const enrichment = z.object({
+  models: z.array(z.any()),
+  enrichmentStats: z.any().optional(),
+})
+
 const dataReleaseCards = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/dataReleaseCards" }),
   schema: z.object({
@@ -49,42 +56,15 @@ const dataReleaseCards = defineCollection({
       }),
     }),
     impressoEnrichments: z.object({
-      lingproc: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      langident: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      textreuse: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      entities: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      newsagencies: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      topics: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      ocrqa: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      embImages: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
-      embDocs: z.object({
-        models: z.array(z.any()),
-        enrichmentStats: z.any().optional(),
-      }),
+      lingproc: enrichment,
+      langident: enrichment.optional(),
+      textreuse: enrichment,
+      entities: enrichment,
+      newsagencies: enrichment.optional(),
+      topics: enrichment,
+      ocrqa: enrichment.optional(),
+      embImages: enrichment,
+      embDocs: enrichment,
     }),
   }),
 })
@@ -94,24 +74,20 @@ const notebooks = defineCollection({
   schema: z.object({
     title: z.string().optional(),
     draft: z.boolean().optional(),
-    searchable: z.boolean().optional().default(true),
-    url: z.string().url().optional(),
+    searchable: z.boolean().default(true),
+    url: z.url().optional(),
     langModel: z.string().optional(),
-    githubUrl: z.string().url().optional(),
-    googleColabUrl: z.string().url().optional(),
+    githubUrl: z.url().optional(),
+    googleColabUrl: z.url().optional(),
     sha: z.string().optional(),
     date: z.date().optional(),
     excerpt: z.string().optional(),
     tags: z.array(z.string()).optional(),
-    links: z
-      .array(z.object({ label: z.string(), href: z.string().url() }))
-      .optional(),
+    links: z.array(z.object({ label: z.string(), href: z.url() })).optional(),
     showLinks: z.boolean().optional(),
     authors: z.array(reference("authors")).optional(),
-    // note: this prevents circular reference
-    // BEFORE: seealso: z.array(z.lazy(() => reference("notebooks"))).optional(),
+    // plain strings to prevent a circular reference
     seealso: z.array(z.string()).optional(),
-    // levels
     levels: z
       .object({
         coding: z.enum(NotebookLevels as any).default(NotebookLevelBeginner),
@@ -121,7 +97,6 @@ const notebooks = defineCollection({
         coding: NotebookLevelBeginner,
         method: NotebookLevelBeginner,
       }),
-    // seealso: z.array(z.lazy(() => reference("notebooks"))).optional(),
   }),
 })
 
@@ -134,7 +109,7 @@ const plans = defineCollection({
     // it should match the PlanGuest, PlanImpressoUser, PlanEducational, PlanResearcher constants
     // in src/constants.ts
     name: z.enum(Plans as any),
-    ordering: z.number().min(0).optional().default(0),
+    ordering: z.number().min(0).default(0),
     features: z
       .array(
         z.object({
@@ -154,7 +129,7 @@ const authors = defineCollection({
   loader: file("./src/content/authors.yaml"),
   schema: z.object({
     name: z.string(),
-    url: z.string().url().optional(),
+    url: z.url().optional(),
   }),
 })
 
@@ -162,7 +137,7 @@ const associatedPartners = defineCollection({
   loader: glob({ pattern: "*.yaml", base: "./src/content/associatedPartners" }),
   schema: z.object({
     name: z.string(),
-    url: z.string().url(),
+    url: z.url(),
   }),
 })
 
@@ -186,7 +161,7 @@ const dataProviders = defineCollection({
       .array(
         z.object({
           label: z.string(),
-          url: z.string().url(),
+          url: z.url(),
           access: z.string().optional(),
           description: z.string().optional(),
         }),
@@ -217,9 +192,9 @@ export const huggingfaceSpaces = defineCollection({
       pinned: z.boolean(),
       license: z.string(),
     }),
-    host: z.string().url(),
+    host: z.url(),
     models: z.string().optional(),
-    subdomain: z.string().optional().default(""),
+    subdomain: z.string().default(""),
   }),
 })
 
@@ -244,16 +219,15 @@ const series = defineCollection({
     title: z.string(),
     excerpt: z.string(),
     category: z.array(z.enum(SeriesCategories as any)).optional(),
-    position: z.string(z.enum(SeriesPositions as any)).optional(),
-    ordering: z.number().min(0).optional().default(0),
-    notebooks: z.array(reference("notebooks")).optional().default([]),
+    position: z.enum(SeriesPositions as any).optional(),
+    ordering: z.number().min(0).default(0),
+    notebooks: z.array(reference("notebooks")).default([]),
     tasks: z.array(reference("tasks")).optional(),
     dataProviders: z.array(reference("dataProviders")).optional(),
   }),
 })
 
-// 3. Export a single `collections` object to register your collection(s)
-//    This key should match your collection directory name in "src/content"
+// Export a single `collections` object to register the collections.
 export const collections = {
   notebooks,
   authors,

@@ -1,12 +1,16 @@
 import AuthorCard from "./AuthorCard.tsx"
 import "./NotebookCard.css"
 import Link from "./Link.tsx"
-import Avatar from "boring-avatars"
+import BoringAvatar from "boring-avatars"
 import { ArrowRight } from "iconoir-react"
 import { DateTime } from "luxon"
 import type { Notebook } from "../types"
 import { NotebookLevelColors } from "../constants.ts"
 import { marked } from "marked"
+
+// boring-avatars is CJS: depending on the bundler the default import may be the module namespace
+const Avatar = ((BoringAvatar as unknown as { default?: typeof BoringAvatar })
+  .default ?? BoringAvatar) as typeof BoringAvatar
 
 // const AvatarVariants = ["marble", "beam", "pixel", "sunset", "ring", "bauhaus"]
 const NotebookCard: React.FC<{

@@ -23,7 +23,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
 }) => {
   const setView = useBrowserStore((state) => state.setView)
   const formPayload = useRef({ email: "", password: "" })
-  const handleOnSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOnSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     console.info("[LoginForm] @handleOnSubmit")
     onSubmit(formPayload.current)

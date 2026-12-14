@@ -130,7 +130,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     pattern: initialValues.profile?.pattern.join(",") ?? "",
   })
 
-  const handleOnSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOnSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     // check errors
     const errorsAsData: { [key: string]: BadRequestData } = {}

@@ -1,4 +1,4 @@
-import Avatar from "boring-avatars"
+import BoringAvatar from "boring-avatars"
 import {
   PlanResearcher,
   PlanEducational,
@@ -6,6 +6,10 @@ import {
   PlanImpressoUser,
 } from "../constants"
 import type { User } from "../types"
+
+// boring-avatars is CJS: depending on the bundler the default import may be the module namespace
+const Avatar = ((BoringAvatar as unknown as { default?: typeof BoringAvatar })
+  .default ?? BoringAvatar) as typeof BoringAvatar
 
 const UserCard = ({
   className = "",

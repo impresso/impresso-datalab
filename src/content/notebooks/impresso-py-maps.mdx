@@ -3,8 +3,8 @@ title: Visualising Place Entities on Maps
 githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/place-entities_map.ipynb
 authors:
   - impresso-team
-sha: fb6ff6a3d3f3fbeaaaee870c37520bc389d1c93e
-date: 2026-04-10T14:45:11Z
+sha: cd9ec90daefd8fecc75b1e9e47de5c244d7b6870
+date: 2026-10-21T12:59:16Z
 googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/explore-vis/place-entities_map.ipynb
 links:
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
@@ -307,9 +307,12 @@ Display entities on a map with pin size based on the number of mentions (more me
 
 {/* cell:27 cell_type:code */}
 ```python
-from ipyleaflet import Map, Marker, AwesomeIcon, CircleMarker
+from ipyleaflet import Map, Marker, AwesomeIcon, CircleMarker, basemaps
 
-map = Map(zoom=0)
+map = Map(
+    basemap=basemaps.Esri.WorldStreetMap,
+    zoom=0
+)
 
 country_icon = AwesomeIcon(
   name='fa-globe',
@@ -337,7 +340,6 @@ for index, row in entities_with_coordinates.iterrows():
 
     radius = (row['mentions_count'] / max_mentions_count) * 20
 
-
     marker = CircleMarker(
       location=(lat, lon),
       draggable=False,
@@ -352,14 +354,12 @@ for index, row in entities_with_coordinates.iterrows():
     coordinates.append((lat, lon))
     markers.append(marker)
 
-
 # Fit the map to the bounds
 map.fit_bounds(find_bounds(coordinates))
 
 # add markers
 for m in markers:
   map += m
-
 
 display(map)
 ```
@@ -371,9 +371,12 @@ This is just an alternative visualisation. It displays entities on a map with a 
 
 {/* cell:29 cell_type:code */}
 ```python
-from ipyleaflet import Map, Heatmap
+from ipyleaflet import Map, Heatmap, basemaps
 
-map = Map(zoom=0)
+map = Map(
+    basemap=basemaps.Esri.WorldStreetMap,
+    zoom=0
+)
 
 locations = []
 for index, row in entities_with_coordinates.iterrows():
@@ -386,6 +389,14 @@ heatmap = Heatmap(
     locations=locations,
     radius=20,
     blur=10,
+    min_opacity=0.4,
+    gradient={
+        0.2: '#fd8d3c',  # orange
+        0.4: '#f03b20',  # red-orange
+        0.6: '#bd0026',  # deep red
+        0.8: '#7a0177',  # purple
+        1.0: '#49006a',  # dark purple
+    },
 )
 
 map.add(heatmap)
