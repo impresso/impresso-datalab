@@ -29,6 +29,7 @@ const NotebookCard: React.FC<{
     notebook.langModel,
   )
 
+  const authors = notebook.authors ?? []
   const method: string = notebook.levels.method
   const coding: string = notebook.levels.coding
 
@@ -68,18 +69,18 @@ const NotebookCard: React.FC<{
             ></h3>
           </Link>
           {/* <div className="small"> {accessDateTime.toFormat("yyyy LLL dd")}</div> */}
-          <ol className="NotebookCard__authors small list-unstyled d-flex flex-wrap mb-2">
-            <li>by&nbsp;</li>
-            {notebook.authors.map((author, i) => (
-              <li className="inline-block" key={author.name}>
-                {" "}
-                <AuthorCard author={author} />
-                {i < notebook.authors.length - 1 && notebook.authors.length > 1
-                  ? ","
-                  : ""}
-              </li>
-            ))}
-          </ol>
+          {authors.length > 0 && (
+            <ol className="NotebookCard__authors small list-unstyled d-flex flex-wrap mb-2">
+              <li>by&nbsp;</li>
+              {authors.map((author, i) => (
+                <li className="inline-block" key={author.name}>
+                  {" "}
+                  <AuthorCard author={author} />
+                  {i < authors.length - 1 ? "," : ""}
+                </li>
+              ))}
+            </ol>
+          )}
           {children}
         </div>
         <Link to={notebook.href} className="ms-auto link-button">

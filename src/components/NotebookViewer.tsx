@@ -41,10 +41,14 @@ const NotebookViewer: React.FC<NotebookViewerProps> = ({
         <Col lg="7">
           <section className="d-flex  justify-content-between">
             <div>
-              By{" "}
-              {notebook.authors.map((author) => (
-                <AuthorCard key={author.name} author={author} />
-              ))}
+              {notebook.authors && notebook.authors.length > 0 && (
+                <>
+                  By{" "}
+                  {notebook.authors.map((author) => (
+                    <AuthorCard key={author.name} author={author} />
+                  ))}
+                </>
+              )}
             </div>
             {notebook.langModel ? (
               <div className="LangModelTag d-flex">
