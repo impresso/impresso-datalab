@@ -69,11 +69,16 @@ PUBLIC_IMPRESSO_WS_API_PATH=/api/socket.io \
 npm run dev
 ```
 
-To force the download of recent notebooks, you can run the following command:
+To update notebooks, run:
 
 ```bash
-npm run updatenotebooks
+npm run update-notebooks
 ```
+
+Use `npm run update-notebooks -- --force` to update even when the commit SHA
+is unchanged, or add a filename to update one notebook. Run
+`npm run update-notebooks -- --help` for all options. The `FORCE_UPDATE`
+environment variable also enables forced updates.
 
 For notebook updates, the shell environment takes precedence. Otherwise,
 dotenv files are read in this order, with later files overriding earlier ones:

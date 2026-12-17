@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { parseArgs } from "node:util"
 import { parse, stringify } from "yaml"
 
 import {
@@ -68,6 +69,41 @@ const errorText = (value: string) =>
   useColor ? `\x1b[1;31m${value}\x1b[0m` : value
 
 type NotebookUpdateResult = "updated" | "skipped" | "failed"
+
+interface NotebookCliOptions {
+  notebookToUpdate?: string
+  force: boolean
+  help: boolean
+}
+
+export function parseNotebookArgs(args: string[]): NotebookCliOptions {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      force: { type: "boolean", short: "f" },
+      help: { type: "boolean", short: "h" },
+    },
+  })
+  if (positionals.length > 1) {
+    throw new Error("Provide at most one notebook filename")
+  }
+  return {
+    notebookToUpdate: positionals[0],
+    force: values.force ?? false,
+    help: values.help ?? false,
+  }
+}
+
+const helpText = `Usage: npm run update-notebooks -- [options] [filename.mdx]
+
+Update all notebooks, or only the specified filename.
+
+Options:
+  -f, --force  Update even if the notebook's commit SHA is unchanged
+  -h, --help   Show this help message
+
+The FORCE_UPDATE environment variable also enables forced updates.`
 
 function describeError(error: unknown, token: string): string {
   if (error instanceof Error) {
@@ -145,6 +181,7 @@ async function updateOneNotebook(
   index: number,
   total: number,
   token: string,
+  force: boolean,
 ): Promise<NotebookUpdateResult> {
   const notebookPath = join(NOTEBOOKS_DIR, notebookFilename)
   console.info(
@@ -182,7 +219,7 @@ async function updateOneNotebook(
       return "skipped"
     }
 
-    if (!process.env.FORCE_UPDATE && frontmatter.sha === commit.sha) {
+    if (!force && frontmatter.sha === commit.sha) {
       console.warn(warningText("  Skipped: SHA is unchanged"))
       return "skipped"
     }
@@ -243,6 +280,7 @@ async function updateOneNotebook(
 
 export async function updateNotebooks(
   notebookToUpdate?: string,
+  force = false,
 ): Promise<boolean> {
   const isGitHubActions = process.env.GITHUB_ACTIONS === "true"
   const nodeEnv = process.env.NODE_ENV || "development"
@@ -258,6 +296,7 @@ export async function updateNotebooks(
     },
   })
   const token = GITHUB_TOKEN?.trim() || ""
+  const forceUpdate = force || Boolean(process.env.FORCE_UPDATE)
 
   const notebooks = readdirSync(NOTEBOOKS_DIR)
   const candidates = notebookToUpdate
@@ -269,6 +308,9 @@ export async function updateNotebooks(
     `  GitHub token: ${grey(token ? "****" : "[not provided]")} ${grey(`(${tokenSource})`)}`,
   )
   console.info(`  Output: ${grey(NOTEBOOKS_DIR)}`)
+  if (forceUpdate) {
+    console.info("  Forced update: enabled")
+  }
   if (notebookToUpdate) {
     console.info(`  Target: ${grey(notebookToUpdate)}`)
     if (!candidates.length) {
@@ -285,6 +327,7 @@ export async function updateNotebooks(
       index + 1,
       candidates.length,
       token,
+      forceUpdate,
     )
     if (result === "updated") updated++
     else if (result === "skipped") skipped++
@@ -303,7 +346,17 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  updateNotebooks(process.argv[2])
+  Promise.resolve()
+    .then(() => {
+      const { notebookToUpdate, force, help } = parseNotebookArgs(
+        process.argv.slice(2),
+      )
+      if (help) {
+        console.info(helpText)
+        return true
+      }
+      return updateNotebooks(notebookToUpdate, force)
+    })
     .then((success) => {
       if (!success) process.exitCode = 1
     })
