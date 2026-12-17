@@ -1,12 +1,11 @@
 ---
 githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/data-handling/create_impresso_collection_from_csv.ipynb
 title: Uploading Impresso content items into a user collection
-excerpt: >-
-  This notebook allows the upload of an existing local collection of Impresso
-  content items into your Impresso account. It helps researchers to move back
-  and forth between their work on the Impresso Datalab and Impresso Web App.
-  By following this notebook, you will be able to read a list of Impresso
-  content items ids and add them to a new collection, which can then be
+excerpt: This notebook allows the upload of an existing local collection of
+  Impresso content items into your Impresso account. It helps researchers to
+  move back and forth between their work on the Impresso Datalab and Impresso
+  Web App. By following this notebook, you will be able to read a list of
+  Impresso content items ids and add them to a new collection, which can then be
   explored through the Impresso Web App interface.
 sha: a7f0914d136abed4f7c1c00be1ea01d70509c468
 date: 2026-12-16T13:19:31Z
@@ -192,7 +191,7 @@ def create_collection_with_docs(
 ⚠️ **Note about duplicate collection names**
 
 If you see an error like this:
-> Failed to create collection: 409 {“type”:“https://impresso-project.ch/probs/unclassified-error”,“title”:“An unclassified error occurred”,“status”:409,“detail”:“ConstraintValidationFailed: collections_name_creator_id_85ceb8cf_uniq must be unique”}
+> Failed to create collection: 409 &#123;“type”:“https://impresso-project.ch/probs/unclassified-error”,“title”:“An unclassified error occurred”,“status”:409,“detail”:“ConstraintValidationFailed: collections_name_creator_id_85ceb8cf_uniq must be unique”}
 
 it means that you already have a collection with the same **name** in your Impresso account.  
 To fix this, simply choose a different name when creating your collection (for example, by adding today’s date or a version number).  

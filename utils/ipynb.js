@@ -1,3 +1,5 @@
+import { marked } from "marked"
+
 // export type cell = {
 //   cell_type: "markdown" | "code"
 //   source: string | string[]
@@ -24,7 +26,7 @@ export const extractMdFromIpynbCells = (
         const regex = /<br\s*\/?>/gi
         // or remove </br> tags
         // const regex = /<\/br>/gi
-        const transformedSource = source
+        const transformedSource = escapeMarkdownBraces(source)
           .replace(regex, "\n")
           .replace(/<\/br\s*>/gi, "\n")
           .replace(/<!--[\s\S]*?-->/g, "") // remove html comments
@@ -41,7 +43,7 @@ export const extractMdFromIpynbCells = (
   let match
   while ((match = linkRegex.exec(content))) {
     const href = match[2]
-    if (!/^https?:\/\//i.test(href) || /[\s{}]/.test(href)) continue
+    if (!/^https?:\/\//i.test(href) || /[\s{}]|&#123;/i.test(href)) continue
 
     try {
       const url = new URL(href)
@@ -57,6 +59,37 @@ export const extractMdFromIpynbCells = (
     content,
     links,
   }
+}
+
+function escapeMarkdownBraces(source) {
+  const protectedRanges = []
+  marked.walkTokens(marked.lexer(source), (token) => {
+    if (!["code", "codespan", "html"].includes(token.type) || !token.raw) return
+
+    const pattern = token.raw
+      .split("\n")
+      .map((line) => line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("\\r?\\n[\\t ]*(?:>[\\t ]*)*")
+    for (const match of source.matchAll(new RegExp(pattern, "g"))) {
+      protectedRanges.push([match.index, match.index + match[0].length])
+    }
+  })
+  protectedRanges.sort((a, b) => a[0] - b[0])
+
+  const escape = (text) =>
+    text.replace(/\\*\{/g, (match) =>
+      match.length % 2 === 0 ? match : `${match.slice(0, -1)}&#123;`,
+    )
+
+  let result = ""
+  let position = 0
+  for (const [start, end] of protectedRanges) {
+    if (end <= position) continue
+    result += escape(source.slice(position, Math.max(start, position)))
+    result += source.slice(Math.max(start, position), end)
+    position = end
+  }
+  return result + escape(source.slice(position))
 }
 
 export const getTitleFromIpynb = (cells) => {
