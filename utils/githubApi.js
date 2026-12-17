@@ -1,27 +1,16 @@
 import axios from "axios"
 
-const AuthenticatedHeaders = process.env.GITHUB_TOKEN
-  ? {
-      headers: {
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      },
-    }
-  : {}
-if (process.env.GITHUB_TOKEN) {
-  console.log("Using GITHUB_TOKEN")
-} else {
-  console.log(
-    "No GITHUB_TOKEN found, you can bump into 403 errors in Github API"
-  )
-}
+const getAuthenticatedHeaders = () =>
+  process.env.GITHUB_TOKEN
+    ? {
+        headers: {
+          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+        },
+      }
+    : {}
 
 const handleError = (error) => {
-  console.error(
-    "\nError fetching data from Github API. Message:",
-    error.message
-  )
-  console.error("\nResponse message, if any: ", error.response?.data?.message)
-  process.exit(1)
+  throw error
 }
 
 export const getLatestCommit = async (owner, repo) => {
@@ -29,7 +18,7 @@ export const getLatestCommit = async (owner, repo) => {
 
   const data = await axios
     .get(url, {
-      ...AuthenticatedHeaders,
+      ...getAuthenticatedHeaders(),
     })
     .then((res) => res.data)
     .catch(handleError)
@@ -44,7 +33,7 @@ export const getLatestCommitOfPath = async (owner, repo, path) => {
 
   const data = await axios
     .get(url, {
-      ...AuthenticatedHeaders,
+      ...getAuthenticatedHeaders(),
     })
     .then((res) => res.data)
     .catch(handleError)

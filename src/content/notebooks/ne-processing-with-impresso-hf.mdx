@@ -1,5 +1,5 @@
 ---
-title: Named Entity Processing with Impresso Models
+title: Named entity processing with Impresso models
 draft: false
 githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoHF.ipynb
 authors:
@@ -8,8 +8,8 @@ excerpt: Trained on the [HIPE
   2020](https://github.com/hipe-eval/HIPE-2022-data/blob/main/documentation/README-hipe2020.md)
   dataset, the Impresso models recognize both coarse and fine-grained named
   entities, linking mentions to knowledge bases when possible.
-sha: 819f8a1606fa6d330f8bcee36843aee79757870c
-date: 2026-10-27T12:15:30Z
+sha: 0cb414cfaeb0f63f4d6f199090f5f2dd8d898fe0
+date: 2026-12-16T10:46:27Z
 googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoHF.ipynb
 links:
   - href: https://huggingface.co/impresso-project/
@@ -26,10 +26,10 @@ links:
     label: mGENRE
   - href: https://huggingface.co/datasets/impresso-project/nel-mgenre-trie
     label: "`impresso-project/nel-mgenre-trie`"
-  - href: https://www.wikidata.org/wiki/Q7732
-    label: Q7732
+  - href: https://www.wikidata.org/wiki/Q142
+    label: Q142
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoAPI.ipynb
-    label: "From a Novel to the Press: Following Robespierre with Impresso Entities"
+    label: "From a novel to the press: finding Monte-Cristo with Impresso entities"
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/entity_network.ipynb
     label: Exploring Entity Co-occurrence Networks
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/place-entities_map.ipynb
@@ -48,18 +48,11 @@ links:
 
 {/* cell:0 cell_type:markdown */}
 
-<a
-  target="_blank"
-  href="https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoHF.ipynb"
->
-  <img
-    src="https://colab.research.google.com/assets/colab-badge.svg"
-    alt="Open In Colab"
-  />
+<a target="_blank" href="https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoHF.ipynb">
+  <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
 </a>
 
 {/* cell:1 cell_type:markdown */}
-
 ## What is this notebook about?
 
 This notebook demonstrates how to use Impresso models for named entity recognition (NER) and entity linking (NEL).
@@ -69,22 +62,22 @@ NER detects and classifies mentions such as persons, locations, and organization
 In this notebook, both NER and NEL are performed using models trained by Impresso and hosted on [Hugging Face](https://huggingface.co/impresso-project/) (thus the 'HF' suffix in the notebook name):
 
 - The **Impresso NER model** ([ner-hipe2020-mmbert-base-final](https://huggingface.co/impresso-project/ner-hipe2020-mmbert-base-final)) is a Transformer model trained on the French and German Impresso HIPE-2020 portion of the [HIPE-2022 dataset](https://github.com/hipe-eval/HIPE-2022-data). It supports only the coarse-grained [HIPE-2020 typology](https://github.com/hipe-eval/HIPE-2022-data/blob/main/documentation/README-hipe2020.md): persons (`pers`), locations (`loc`), organizations (`org`), products (`prod`) and dates and times (`time`). It is the model behind the entity annotations of the Impresso corpus. Its backbone, [mmBERT-base](https://huggingface.co/jhu-clsp/mmBERT-base), is a multilingual ModernBERT encoder pre-trained on many languages, so the NER model may also recognize entities in languages other than French and German.
+  
 - The **Impresso NEL model** links detected entities to unique identifiers in Wikipedia and Wikidata or leaves them unlinked (`wkdata_qid` is `None`) if no reference is found, known as a NIL entity ("not in list"). The NEL model was trained on various historical datasets (AjMC, CLEF-HIPE-2020, LeTemps, Living with Machines, NewsEye, SoNAR) across multiple languages, including German, French, English, Finnish, and Swedish, to support comprehensive entity linking. Its backbone, [mGENRE](https://huggingface.co/facebook/mgenre-wiki), uses a multilingual text generation approach for Wikipedia entity prediction, trained on 105 languages from Wikipedia.
 
+   
 ## What will you learn in this notebook?
 
 By the end of this notebook, you will know how to:
-
 - Install the necessary libraries to run the models
 - Load the models and modules from Hugging Face
 - Perform NER on a text input
 - Perform NEL on the NER output
 
+
 {/* cell:2 cell_type:markdown */}
-
 ## Prerequisites
-
-First, we install and download necessary libraries:
+First, we install and download the necessary libraries:
 
 - **torch**: PyTorch is a popular open-source library for deep learning that provides tools for tensor computation, GPU acceleration, and building neural networks.
 - **transformers**: Developed by Hugging Face, this library offers many functionalities to support the development of NLP deep learning models. It provides pre-trained models for various tasks, supports architectures like BERT, GPT, T5, and others for model development and manipulation, offers useful pipelines and easily integrates with PyTorch. The Impresso pipelines require version 5 or later. The Impresso NER model is a BERT-style encoder (ModernBERT) and the NEL model is a sequence-to-sequence model (mBART).
@@ -99,17 +92,14 @@ pip install torch "transformers>=5" nltk marisa-trie spacy
 ```
 
 {/* cell:3 cell_type:code */}
-
 ```python
 %pip install torch "transformers>=5" nltk marisa-trie spacy
 ```
 
 {/* cell:4 cell_type:markdown */}
-
 ## Entity Recognition
 
 {/* cell:5 cell_type:code */}
-
 ```python
 # Import the pipeline factory from the Transformers library
 from transformers import pipeline
@@ -122,28 +112,25 @@ For NER, we use the Impresso NER model named 'ner-hipe2020-mmbert-base-final' an
 We create a pipeline for our task (`impresso-ner`). It downloads the model, its tokenizer and the custom pipeline code from Hugging Face; `revision="impresso-ner-v1"` pins a fixed version of all three, and `trust_remote_code=True` allows the pipeline code to run. This code is the same as in the Impresso corpus processing: it splits each sentence into words, runs the model, turns the predicted tags into entity mentions with character offsets, and cleans them (mentions nested in another mention of a related type are removed, and stopwords and punctuation are trimmed from their edges).
 
 {/* cell:8 cell_type:code */}
-
 ```python
 ner_pipeline = pipeline("impresso-ner", model="impresso-project/ner-hipe2020-mmbert-base-final",
                revision="impresso-ner-v1", trust_remote_code=True)
 ```
 
 {/* cell:9 cell_type:code */}
-
 ```python
 # We define some test input
 sentence = """In the year 1789, King Louis XVI, ruler of France, convened the Estates-General at the Palace of Versailles,
-                where Marie Antoinette, the Queen of France, alongside Maximilien Robespierre, a leading member of the National Assembly,
-                debated with Jean-Jacques Rousseau, the famous philosopher, and Charles de Talleyrand, the Bishop of Autun,
-                regarding the future of the French monarchy. At the same time, across the Atlantic in Philadelphia,
-                George Washington, the first President of the United States, and Thomas Jefferson, the nation's Secretary of State,
-                were drafting policies for the newly established American government following the signing of the Constitution."""
+where Marie Antoinette, the Queen of France, alongside Maximilien Robespierre, a leading member of the National Assembly,
+debated with Honoré-Gabriel de Mirabeau, the famous orator, and Charles de Talleyrand, the Bishop of Autun,
+regarding the future of the French monarchy. At the same time, across the Atlantic in Philadelphia,
+George Washington, the first President of the United States, and Thomas Jefferson, the nation's Secretary of State,
+were drafting policies for the newly established American government following the signing of the Constitution."""
 
 print(sentence)
 ```
 
 {/* cell:10 cell_type:code */}
-
 ```python
 # Show the text with each entity highlighted and labelled with its type (and Wikidata ID once linked)
 from spacy import displacy
@@ -169,7 +156,6 @@ def show_mentions(text, entities):
 We apply the pipeline on the input and display the text with the recognized mentions highlighted. The pipeline returns a list of dicts, one per mention, with its `type`, `surface` form, character offsets (`lOffset`, `rOffset`) and confidence scores.
 
 {/* cell:12 cell_type:code */}
-
 ```python
 # Recognize the entity mentions in the text
 mentions = ner_pipeline(sentence)
@@ -178,26 +164,24 @@ show_mentions(sentence, mentions)
 ```
 
 {/* cell:13 cell_type:markdown */}
-
 ### Batch NER inference
 
 You can also pass a list of texts. The pipeline then returns one list of mentions per text, and `batch_size` sets how many texts are processed together.
 
 {/* cell:14 cell_type:code */}
-
 ```python
 mentions = ner_pipeline([sentence]*8, batch_size=8)
 len(mentions)
 ```
 
 {/* cell:15 cell_type:markdown */}
-
 ### Long texts
 
-The pipeline treats each input string as a single sentence, and sentences are truncated at 512 sub-tokens: in a long text, only the mentions at the start are found. Below, we repeat our example text three times: without splitting, only 14 mentions are found instead of 36.
+The NER model can only read a limited amount of text at once: 512 sub-tokens, roughly 300 to 400 words. The pipeline treats each input string as a single sentence, so if a text is longer than that, its end is cut off and the mentions it contains are missed.
+
+To see this, we repeat our example text three times. It now contains 3 × 12 = 36 mentions, but without splitting, the pipeline only finds those at the beginning:
 
 {/* cell:16 cell_type:code */}
-
 ```python
 long_text = " ".join([sentence] * 3)
 
@@ -205,19 +189,25 @@ mentions = ner_pipeline(long_text)
 len(mentions)
 ```
 
-{/* cell:17 cell_type:code */}
+{/* cell:17 cell_type:markdown */}
+To avoid this, the text can be split into sentences before it is passed to the model. With `split_sentences=True`, the pipeline does it automatically, using the NLTK sentence splitter:
 
+{/* cell:18 cell_type:code */}
 ```python
 # Split the text into sentences with the NLTK Punkt sentence splitter
 mentions = ner_pipeline(long_text, split_sentences=True)
 len(mentions)
 ```
 
-{/* cell:18 cell_type:markdown */}
-Alternatively, you can provide your own sentence boundaries with `spans`, a list of `(start, end)` character offsets (here, one span per copy of the text, skipping the separating spaces). In all cases, the mention offsets point into the full text you passed.
+{/* cell:19 cell_type:markdown */}
+Most mentions are now found (33 instead of 14). Automatic sentence splitting is not perfect, though, and a few mentions can still be missed.
 
-{/* cell:19 cell_type:code */}
+{/* cell:20 cell_type:markdown */}
+If you already know where your sentences start and end, you can give these boundaries yourself with `spans`: a list of `(start, end)` character positions, one per sentence. Here, we give one span per copy of our example text, and all 36 mentions are found.
 
+In every case, the positions of the mentions (`lOffset`, `rOffset`) refer to the full text you passed.
+
+{/* cell:21 cell_type:code */}
 ```python
 n = len(sentence)
 mentions = ner_pipeline(
@@ -232,35 +222,32 @@ mentions = ner_pipeline(
 len(mentions)
 ```
 
-{/* cell:20 cell_type:markdown */}
-
+{/* cell:22 cell_type:markdown */}
 ## Entity Linking
 
-{/* cell:21 cell_type:markdown */}
+{/* cell:23 cell_type:markdown */}
 With the NEL model, we can link the previously recognized mentions to unique entity referents in Wikipedia and Wikidata.
 
 We use the Impresso model named 'nel-mgenre-multilingual', pinned to the `impresso-nel-v1` revision, and published on Hugging Face: https://huggingface.co/impresso-project/nel-mgenre-multilingual.
 
-{/* cell:22 cell_type:code */}
-
+{/* cell:24 cell_type:code */}
 ```python
 nel_pipeline = pipeline("impresso-nel", model="impresso-project/nel-mgenre-multilingual",
                revision="impresso-nel-v1", trust_remote_code=True)
 ```
 
-{/* cell:23 cell_type:markdown */}
-
+{/* cell:25 cell_type:markdown */}
 ### The lookup files
 
 The NEL model writes a Wikipedia page title and its language (e.g. `Palace of Versailles >> en`). Three lookup files then turn this prediction into Wikidata data:
 
 - `lang_title2wikidataID.qid-resolved.marisa` (842 MB): Wikipedia title and language → Wikidata ID. If the title is not found, the entity is left unlinked (`wkdata_qid` is `None`).
-- `qid2attrs.v2.marisa` (69 MB): Wikidata ID → kind of entity (person, place, organization, disambiguation page, given name, …) and birth date, used to check the links (see _Understanding the output_ below).
+- `qid2attrs.v2.marisa` (69 MB): Wikidata ID → kind of entity (person, place, organization, disambiguation page, given name, …) and birth date, used to check the links (see *Understanding the output* below).
 - `qid2labels.marisa` (561 MB): Wikidata ID → labels in French, English, German or another language.
 
 **Note:** the files (about 1.5 GB) come from the [`impresso-project/nel-mgenre-trie`](https://huggingface.co/datasets/impresso-project/nel-mgenre-trie) dataset and are downloaded once, on the first call of the pipeline, into the Hugging Face cache (`~/.cache/huggingface`). On Colab the cache is empty in each new session, so the download happens again. The files are memory-mapped: they are read from disk as needed and do not need 1.5 GB of RAM.
 
-{/* cell:24 cell_type:markdown */}
+{/* cell:26 cell_type:markdown */}
 The entity linker accepts two kinds of input.
 
 **1. A text with one marked mention.** The mention to link is surrounded with `[START]` and `[END]` markers:
@@ -280,8 +267,7 @@ The event was held at the Palace of Versailles, a symbol of [START] French monar
 
 Let's start with the first format:
 
-{/* cell:25 cell_type:code */}
-
+{/* cell:27 cell_type:code */}
 ```python
 from IPython.display import Markdown, display
 
@@ -302,25 +288,22 @@ def show_entities(text, entities):
     display(Markdown("\n".join(lines)))
 ```
 
-{/* cell:26 cell_type:code */}
-
+{/* cell:28 cell_type:code */}
 ```python
 simple_sentence = "The event was held at the [START] Palace of Versailles [END], a symbol of French monarchy."
 
 linked_entity = nel_pipeline(simple_sentence)
 ```
 
-{/* cell:27 cell_type:code */}
-
+{/* cell:29 cell_type:code */}
 ```python
 show_entities(simple_sentence, [linked_entity])
 ```
 
-{/* cell:28 cell_type:markdown */}
-In practice, we pass the NER output directly to the entity linker: it builds the context for each mention itself and links them all in one call. Mentions that cannot be linked are kept, with `wkdata_qid` set to `None`. Only some mentions are dropped: very short ones (less than 2 characters), common words and titles such as `M.`, `Herr`, `der` or `The`, mentions containing `|`, and mentions whose offsets are outside the text. The output can therefore be shorter than the list of mentions: match the entities back to the mentions by their offsets (`lOffset`, `rOffset`), not by position.
+{/* cell:30 cell_type:markdown */}
+In practice, we pass the NER output directly to the entity linker: it builds the context for each mention itself and links them all in one call. Mentions that cannot be linked are kept, with `wkdata_qid` set to `None`. Only some mentions are dropped: very short ones (fewer than 2 characters), common words and titles such as `M.`, `Herr`, `der` or `The`, mentions containing `|`, and mentions whose offsets are outside the text. The output can therefore be shorter than the list of mentions: match the entities back to the mentions by their offsets (`lOffset`, `rOffset`), not by position.
 
-{/* cell:29 cell_type:code */}
-
+{/* cell:31 cell_type:code */}
 ```python
 # Run the NER pipeline on the input text, then link all its mentions
 mentions = ner_pipeline(sentence)
@@ -328,36 +311,33 @@ mentions = ner_pipeline(sentence)
 entities = nel_pipeline({"text": sentence, "mentions": mentions})
 ```
 
-{/* cell:30 cell_type:code */}
-
+{/* cell:32 cell_type:code */}
 ```python
 show_entities(sentence, entities)
 ```
 
-{/* cell:31 cell_type:markdown */}
-
+{/* cell:33 cell_type:markdown */}
 ### Understanding the output
 
 Each entity is a dict with the following fields:
 
-| Field                                                            | Meaning                                                                                                                                                                                                                                                                                                      |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `surface`, `type`, `lOffset` / `rOffset`                         | The mention, its NER type and its character offsets in the text                                                                                                                                                                                                                                              |
-| `confidence_ner`, `confidence_ner_entity`, `confidence_ner_type` | The NER confidence scores, passed through from the NER output                                                                                                                                                                                                                                                |
-| `wkdata_qid`, `wkpedia_lg`, `wkpedia_pagename`                   | The link: Wikidata ID, Wikipedia language and page title (`None` when the entity is not linked)                                                                                                                                                                                                              |
-| `label_fr`, `label_en`, `label_de`                               | The Wikidata labels in French, English and German (`None` when missing or unlinked)                                                                                                                                                                                                                          |
-| `label_other`, `label_other_lg`                                  | A label in another language, when there is no fr/en/de label                                                                                                                                                                                                                                                 |
-| `confidence_nel`                                                 | The linking confidence                                                                                                                                                                                                                                                                                       |
-| `confidence_margin`                                              | How far ahead the chosen candidate is of the second-best one                                                                                                                                                                                                                                                 |
-| `nel_unlink`                                                     | `{reason, removed_wkdata_qid}` when a check removed the link. Reasons: `nel.disambiguation_page`, `nel.name_page` (a given or family name linked as a person), `nel.type_mismatch` (the Wikidata item contradicts the NER type), `nel.birth_after_pub` (a person born after the publication date, see below) |
-| `type_ner_original`                                              | The original NER type, when the linker corrected `type` to match Wikidata                                                                                                                                                                                                                                    |
+| Field | Meaning |
+|---|---|
+| `surface`, `type`, `lOffset` / `rOffset` | The mention, its NER type and its character offsets in the text |
+| `confidence_ner`, `confidence_ner_entity`, `confidence_ner_type` | The NER confidence scores, passed through from the NER output |
+| `wkdata_qid`, `wkpedia_lg`, `wkpedia_pagename` | The link: Wikidata ID, Wikipedia language and page title (`None` when the entity is not linked) |
+| `label_fr`, `label_en`, `label_de` | The Wikidata labels in French, English and German (`None` when missing or unlinked) |
+| `label_other`, `label_other_lg` | A label in another language, when there is no fr/en/de label |
+| `confidence_nel` | The linking confidence |
+| `confidence_margin` | How far ahead the chosen candidate is of the second-best one |
+| `nel_unlink` | `{reason, removed_wkdata_qid}` when a check removed the link. Reasons: `nel.disambiguation_page`, `nel.name_page` (a given or family name linked as a person), `nel.type_mismatch` (the Wikidata item contradicts the NER type), `nel.birth_after_pub` (a person born after the publication date, see below) |
+| `type_ner_original` | The original NER type, when the linker corrected `type` to match Wikidata |
 
 Fields that are `None` are left out of the output, except the link and the fr/en/de labels.
 
 Let's list the entities that were not linked, or whose type was corrected:
 
-{/* cell:32 cell_type:code */}
-
+{/* cell:34 cell_type:code */}
 ```python
 for e in entities:
     if e.get("nel_unlink") or e.get("type_ner_original") or not e["wkdata_qid"]:
@@ -365,19 +345,17 @@ for e in entities:
               "| original type:", e.get("type_ner_original"))
 ```
 
-{/* cell:33 cell_type:markdown */}
-Here the mention "year 1789" (`time`) was linked to Louis XVI ([Q7732](https://www.wikidata.org/wiki/Q7732)), a person. A person cannot be a date, so the link was dropped and the reason recorded in `nel_unlink`.
+{/* cell:35 cell_type:markdown */}
+Here the mention "year 1789" (`time`) was linked to France ([Q142](https://www.wikidata.org/wiki/Q142)), a country. A country cannot be a date, so the link was dropped and the reason recorded in `nel_unlink`.
 
-{/* cell:34 cell_type:markdown */}
-
+{/* cell:36 cell_type:markdown */}
 ### Adding a publication date
 
 A person born after a text was published cannot be the person it mentions. When you give the pipeline the publication date, it removes such links, as the Impresso corpus pipeline does, and records the reason `nel.birth_after_pub`. Without a date, this check is off.
 
 The date (`YYYY-MM-DD`) goes in the input dict as `"date"`, or, for a marked string or as the default for a whole call, as the `date=` keyword argument. Let's link Charles de Gaulle (born 1890) in a text supposedly published in 1850:
 
-{/* cell:35 cell_type:code */}
-
+{/* cell:37 cell_type:code */}
 ```python
 text_1850 = "Le général [START] Charles de Gaulle [END] a parlé à la radio."
 
@@ -386,24 +364,21 @@ for date in (None, "1850-01-01"):
     print(f"date={date}: wkdata_qid={e['wkdata_qid']} | unlink: {e.get('nel_unlink')}")
 ```
 
-{/* cell:36 cell_type:markdown */}
+{/* cell:38 cell_type:markdown */}
 For an article of the Impresso corpus, you can pass its content-item ID as `ci_id` instead (e.g. `GDL-1890-05-01-a-i0001`, Gazette de Lausanne, 1 May 1890): the pipeline reads the date from it.
 
-{/* cell:37 cell_type:markdown */}
-
+{/* cell:39 cell_type:markdown */}
 ### Batch NEL inference
 
 As with NER, you can pass a list of inputs; the pipeline returns one list of linked entities per input.
 
-{/* cell:38 cell_type:code */}
-
+{/* cell:40 cell_type:code */}
 ```python
 batch_entities = nel_pipeline([{"text": sentence, "mentions": mentions}]*8, batch_size=8)
 len(batch_entities)
 ```
 
-{/* cell:39 cell_type:markdown */}
-
+{/* cell:41 cell_type:markdown */}
 # Conclusion
 
 You can now run the Impresso NER and NEL models on your own texts:
@@ -415,24 +390,21 @@ The newspapers of the Impresso corpus were annotated with the same models. When 
 
 **Where to go next?**
 
-- Use the Wikidata IDs of your text to search the Impresso corpus, and annotate texts without installing the models, through the Impresso API: [From a Novel to the Press: Following Robespierre with Impresso Entities](https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoAPI.ipynb)
+- Use the Wikidata IDs of your text to search the Impresso corpus, and annotate texts without installing the models, through the Impresso API: [From a novel to the press: finding Monte-Cristo with Impresso entities](https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/NE-processing_ImpressoAPI.ipynb)
 - Draw the network of persons mentioned together: [Exploring Entity Co-occurrence Networks](https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/entity_network.ipynb)
 - Put places on a map: [Visualising Place Entities on Maps](https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/place-entities_map.ipynb)
 
-## {/* cell:40 cell_type:markdown */}
-
+{/* cell:42 cell_type:markdown */}
+---
 ## Project and License info
 
 ### Notebook credits [![CreditLogo.png](data:image/png;base64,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)](https://credit.niso.org/)
 
-**Writing - Original draft:** _to complete_.
+**Writing - Original draft:**  Roman Kalyakin. **Conceptualization:** Marten Düring. **Software:** Roman Kalyakin. **Writing - Review & Editing**: Adrien Journé, Emanuela Boros, Cao Vy. **Validation:** Áine Poland, Caio Mello. **Datalab editorial board:** Caio Mello (Managing), Cao Vy, Pauline Conti, Emanuela Boros, Marten Düring, Juri Opitz, Martin Grandjean, Estelle Bunout. **Data curation & Formal analysis:** Maud Ehrmann, Emanuela Boros, Pauline Conti, Simon Clematide, Juri Opitz, Andrianos Michail. **Methodology:** Roman Kalyakin. **Supervision:** Marten Düring. **Funding acquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
+
 
 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-  <img
-    src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by.png"
-    width="100"
-    alt="Open In Colab"
-  />
+  <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by.png"  width="100" alt="CC BY 4.0"/>
 </a>
 
 This notebook is published under [CC BY 4.0 License](https://creativecommons.org/licenses/by/4.0/)
@@ -443,16 +415,16 @@ For feedback on this notebook, please send an email to info@impresso-project.ch
 
 [Impresso - Media Monitoring of the Past](https://impresso-project.ch) is an interdisciplinary research project that aims to develop and consolidate tools for processing and exploring large collections of media archives across modalities, time, languages and national borders. The first project (2017-2021) was funded by the Swiss National Science Foundation under grant No. [CRSII5_173719](http://p3.snf.ch/project-173719) and the second project (2023-2027) by the SNSF under grant No. [CRSII5_213585](https://data.snf.ch/grants/grant/213585) and the Luxembourg National Research Fund under grant No. 17498891.
 
+
+
 ### License
 
 All Impresso code is published open source under the [GNU Affero General Public License](https://github.com/impresso/impresso-pyindexation/blob/master/LICENSE) v3 or later.
 
+
 ---
 
 <p align="center">
-  <img
-    src="https://github.com/impresso/impresso.github.io/blob/master/assets/images/3x1--Yellow-Impresso-Black-on-White--transparent.png?raw=true"
-    width="350"
-    alt="Impresso Project Logo"
-  />
+  <img src="https://github.com/impresso/impresso.github.io/blob/master/assets/images/3x1--Yellow-Impresso-Black-on-White--transparent.png?raw=true" width="350" alt="Impresso Project Logo"/>
 </p>
+

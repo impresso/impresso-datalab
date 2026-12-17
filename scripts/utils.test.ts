@@ -64,6 +64,32 @@ describe("getEnvVariables", () => {
     )
   })
 
+  it.each([
+    { available: [".env", ".env.development", ".env.local", ".env.development.local"], expected: ".env.development.local" },
+    { available: [".env", ".env.development", ".env.local"], expected: ".env.local" },
+    { available: [".env", ".env.development"], expected: ".env.development" },
+    { available: [".env"], expected: ".env" },
+  ])("uses the last available file in a custom precedence order", ({ available, expected }) => {
+    vi.stubEnv("GITHUB_TOKEN", undefined)
+    const onSource = vi.fn()
+    const envFiles = [".env", ".env.development", ".env.local", ".env.development.local"]
+    vi.spyOn(dotenv, "config").mockImplementation((options) => {
+      const file = String(options?.path).slice(projectRoot.length + 1)
+      if (!available.includes(file)) return { parsed: undefined }
+      const parsed = { GITHUB_TOKEN: `value-from-${file}` }
+      Object.assign(options?.processEnv ?? {}, parsed)
+      return { parsed }
+    })
+
+    const vars = getEnvVariables(["GITHUB_TOKEN"], true, { envFiles, onSource })
+
+    expect(vars.GITHUB_TOKEN).toBe(`value-from-${expected}`)
+    expect(onSource).toHaveBeenCalledWith(
+      "GITHUB_TOKEN",
+      resolve(projectRoot, expected),
+    )
+  })
+
   it("reports the environment without loading dotenv when disabled", () => {
     vi.stubEnv("GITHUB_TOKEN", "from-environment")
     const config = vi.spyOn(dotenv, "config")

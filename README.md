@@ -75,6 +75,12 @@ To force the download of recent notebooks, you can run the following command:
 npm run updatenotebooks
 ```
 
+For notebook updates, the shell environment takes precedence. Otherwise,
+dotenv files are read in this order, with later files overriding earlier ones:
+`.env`, `.env.development`, `.env.local`, `.env.development.local`. If
+`NODE_ENV` is set, its value replaces `development`. GitHub Actions uses only
+the environment, without loading dotenv files.
+
 ## Updating content collections
 
 The scripts in `scripts/` update the JSON content collections consumed by Astro.

@@ -10,6 +10,7 @@ export const projectRoot = resolve(scriptDirectory, "..")
 
 interface EnvOptions {
   loadDotenv?: boolean
+  envFiles?: readonly string[]
   onSource?: (key: string, source: string) => void
 }
 
@@ -21,6 +22,7 @@ export function getEnvVariables<const Keys extends readonly string[]>(
 export function getEnvVariables<const Keys extends readonly string[]>(
   keys: Keys,
   allowEmpty: true,
+  options?: EnvOptions,
 ): Record<Keys[number], string | undefined>
 export function getEnvVariables<const Keys extends readonly string[]>(
   keys: Keys,
@@ -29,13 +31,13 @@ export function getEnvVariables<const Keys extends readonly string[]>(
 ) {
   const nodeEnv = process.env.NODE_ENV
 
-  const envPaths = [
-    resolve(projectRoot, ".env"),
-    resolve(projectRoot, ".env.local"),
+  const envFiles = options?.envFiles ?? [
+    ".env",
+    ".env.local",
     ...(nodeEnv
       ? [
-          resolve(projectRoot, `.env.${nodeEnv}`),
-          resolve(projectRoot, `.env.${nodeEnv}.local`),
+          `.env.${nodeEnv}`,
+          `.env.${nodeEnv}.local`,
         ]
       : []),
   ]
@@ -43,7 +45,8 @@ export function getEnvVariables<const Keys extends readonly string[]>(
   const fileEnv: Record<string, string> = {}
   const fileSources: Record<string, string> = {}
   if (options?.loadDotenv !== false) {
-    for (const path of envPaths) {
+    for (const file of envFiles) {
+      const path = resolve(projectRoot, file)
       const { parsed } = dotenv.config({
         path,
         override: true,

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { join, relative, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 import { parse, stringify } from "yaml"
 
 import {
@@ -7,7 +8,7 @@ import {
   getIpynbContentsFromUrl,
 } from "../utils/githubApi.js"
 import { extractMdFromIpynbCells, getTitleFromIpynb } from "../utils/ipynb.js"
-import { projectRoot } from "./utils"
+import { getEnvVariables, projectRoot } from "./utils"
 
 interface NotebookLink {
   href: string
@@ -58,7 +59,22 @@ interface TitleExtractionResult {
 }
 
 const NOTEBOOKS_DIR = resolve(projectRoot, "src/content/notebooks")
-const WARNING_PREFIX = "\x1b[33m⚠ skip\x1b[0m"
+const useColor = Boolean(process.stdout.isTTY && !process.env.NO_COLOR)
+const bold = (value: string) => (useColor ? `\x1b[1m${value}\x1b[22m` : value)
+const grey = (value: string) => (useColor ? `\x1b[90m${value}\x1b[39m` : value)
+const warningText = (value: string) =>
+  useColor ? `\x1b[33m${value}\x1b[39m` : value
+const errorText = (value: string) =>
+  useColor ? `\x1b[1;31m${value}\x1b[0m` : value
+
+type NotebookUpdateResult = "updated" | "skipped" | "failed"
+
+function describeError(error: unknown, token: string): string {
+  if (error instanceof Error) {
+    return token ? error.message.split(token).join("[redacted]") : error.message
+  }
+  return "Unknown error"
+}
 
 function readFrontmatterFromMdx(content: string): NotebookFrontmatter | null {
   const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/)
@@ -124,115 +140,179 @@ function removeNotebookTitleCell(
   })
 }
 
-async function updateOneNotebook(notebookFilename: string): Promise<void> {
+async function updateOneNotebook(
+  notebookFilename: string,
+  index: number,
+  total: number,
+  token: string,
+): Promise<NotebookUpdateResult> {
   const notebookPath = join(NOTEBOOKS_DIR, notebookFilename)
-  console.log("\n- read notebook", notebookPath)
-
-  if (!notebookFilename.endsWith(".mdx")) {
-    console.log(`${WARNING_PREFIX}, not a mdx file`)
-    return
-  }
-
-  const notebookMdx = readFileSync(notebookPath, "utf8")
-  const frontmatter = readFrontmatterFromMdx(notebookMdx)
-  if (!frontmatter) {
-    console.log(`${WARNING_PREFIX}, no frontmatter found`)
-    return
-  }
-
-  const githubUrl = getGithubUrl(frontmatter, notebookMdx)
-  if (!githubUrl) {
-    console.log(`${WARNING_PREFIX}, no githubUrl found`)
-    return
-  }
-
-  console.log("  githubUrl:", githubUrl)
-
-  const commit = (await getLatestCommitFromUrl(
-    githubUrl,
-  )) as GitHubCommit | null
-  if (!commit) {
-    console.log(
-      `${WARNING_PREFIX}, no commit found. Please double check the url.`,
-    )
-    return
-  }
-
-  if (!process.env.FORCE_UPDATE && frontmatter.sha === commit.sha) {
-    console.log(`${WARNING_PREFIX}, sha is unchanged`)
-    return
-  }
-
-  console.log("✓ sha:", commit.sha)
-  console.log("✓ date:", commit.commit.author.date)
-
-  const ipynbUrl = toRawGitHubUrl(githubUrl)
-  console.log("✓ ipynbUrl:", ipynbUrl)
-
-  const ipynb = (await getIpynbContentsFromUrl(ipynbUrl)) as NotebookData | null
-  if (!ipynb) {
-    console.log(
-      `${WARNING_PREFIX}, no ipynb found. Please double check the url.`,
-    )
-    return
-  }
-
-  console.log("✓ ipynb", ipynb.cells.length, "cells")
-
-  const titleResult = getTitleFromIpynb(
-    ipynb.cells,
-  ) as TitleExtractionResult | null
-  if (!titleResult?.title) {
-    console.log(`${WARNING_PREFIX}, no heading found in ipynb`)
-    return
-  }
-
-  const cellsWithoutTitle = removeNotebookTitleCell(
-    ipynb.cells,
-    titleResult.cellIdx,
-    titleResult.source,
+  console.info(
+    `\n${bold(`[${index}/${total}] ${notebookFilename}`)} ${grey(notebookPath)}`,
   )
 
-  const { content, links } = extractMdFromIpynbCells(
-    ipynb.metadata?.kernelspec ?? {},
-    cellsWithoutTitle,
-  ) as { content: string; links: NotebookLink[] }
-
-  const nextFrontmatter: NotebookFrontmatter = {
-    ...frontmatter,
-    title: titleResult.title,
-    sha: commit.sha,
-    date: commit.commit.author.date,
-    links,
-    googleColabUrl: toGoogleColabUrl(githubUrl),
+  if (!notebookFilename.endsWith(".mdx")) {
+    console.warn(warningText("  Skipped: not an MDX file"))
+    return "skipped"
   }
 
-  const nextMdx = `---\n${stringify(nextFrontmatter)}---\n\n${content}`
-  writeFileSync(notebookPath, nextMdx, "utf8")
-
-  console.log("✓ updated", notebookFilename)
-}
-
-async function main(): Promise<void> {
-  const notebookToUpdate = process.argv[2]
-  const notebooks = readdirSync(NOTEBOOKS_DIR)
-
-  console.log("NotebooksDir", NOTEBOOKS_DIR)
-  if (notebookToUpdate) {
-    console.log("update only", notebookToUpdate)
-  }
-
-  for (const notebookFilename of notebooks) {
-    if (notebookToUpdate && notebookFilename !== notebookToUpdate) {
-      console.log("skipping", notebookFilename, "looking for", notebookToUpdate)
-      continue
+  try {
+    const notebookMdx = readFileSync(notebookPath, "utf8")
+    const frontmatter = readFrontmatterFromMdx(notebookMdx)
+    if (!frontmatter) {
+      console.warn(warningText("  Skipped: no frontmatter found"))
+      return "skipped"
     }
 
-    await updateOneNotebook(notebookFilename)
+    const githubUrl = getGithubUrl(frontmatter, notebookMdx)
+    if (!githubUrl) {
+      console.warn(warningText("  Skipped: no githubUrl found"))
+      return "skipped"
+    }
+
+    console.info(`  GitHub URL: ${grey(githubUrl)}`)
+
+    const commit = (await getLatestCommitFromUrl(
+      githubUrl,
+    )) as GitHubCommit | null
+    if (!commit) {
+      console.warn(
+        warningText("  Skipped: no commit found; check the GitHub URL"),
+      )
+      return "skipped"
+    }
+
+    if (!process.env.FORCE_UPDATE && frontmatter.sha === commit.sha) {
+      console.warn(warningText("  Skipped: SHA is unchanged"))
+      return "skipped"
+    }
+
+    console.info(
+      `  Commit: ${grey(commit.sha)} ${grey(commit.commit.author.date)}`,
+    )
+
+    const ipynbUrl = toRawGitHubUrl(githubUrl)
+    console.info(`  Notebook: ${grey(ipynbUrl)}`)
+
+    const ipynb = (await getIpynbContentsFromUrl(ipynbUrl)) as NotebookData | null
+    if (!ipynb) {
+      console.warn(warningText("  Skipped: notebook could not be fetched"))
+      return "skipped"
+    }
+
+    console.info(`  Found ${ipynb.cells.length} cells`)
+
+    const titleResult = getTitleFromIpynb(
+      ipynb.cells,
+    ) as TitleExtractionResult | null
+    if (!titleResult?.title) {
+      console.warn(warningText("  Skipped: no heading found in notebook"))
+      return "skipped"
+    }
+
+    const cellsWithoutTitle = removeNotebookTitleCell(
+      ipynb.cells,
+      titleResult.cellIdx,
+      titleResult.source,
+    )
+
+    const { content, links } = extractMdFromIpynbCells(
+      ipynb.metadata?.kernelspec ?? {},
+      cellsWithoutTitle,
+    ) as { content: string; links: NotebookLink[] }
+
+    const nextFrontmatter: NotebookFrontmatter = {
+      ...frontmatter,
+      title: titleResult.title,
+      sha: commit.sha,
+      date: commit.commit.author.date,
+      links,
+      googleColabUrl: toGoogleColabUrl(githubUrl),
+    }
+
+    const nextMdx = `---\n${stringify(nextFrontmatter)}---\n\n${content}`
+    writeFileSync(notebookPath, nextMdx, "utf8")
+
+    console.info(`  Saved ${grey(notebookPath)}`)
+    return "updated"
+  } catch (error) {
+    console.error(errorText(`  Failed: ${describeError(error, token)}`))
+    return "failed"
   }
 }
 
-main().catch((error: unknown) => {
-  console.error("Error while updating notebooks:", error)
-  process.exit(1)
-})
+export async function updateNotebooks(
+  notebookToUpdate?: string,
+): Promise<boolean> {
+  const isGitHubActions = process.env.GITHUB_ACTIONS === "true"
+  const nodeEnv = process.env.NODE_ENV || "development"
+  let tokenSource = "environment"
+  const { GITHUB_TOKEN } = getEnvVariables(["GITHUB_TOKEN"], true, {
+    loadDotenv: !isGitHubActions,
+    envFiles: [".env", `.env.${nodeEnv}`, ".env.local", `.env.${nodeEnv}.local`],
+    onSource: (key, source) => {
+      if (key === "GITHUB_TOKEN") {
+        tokenSource =
+          source === "environment" ? source : relative(projectRoot, source)
+      }
+    },
+  })
+  const token = GITHUB_TOKEN?.trim() || ""
+
+  const notebooks = readdirSync(NOTEBOOKS_DIR)
+  const candidates = notebookToUpdate
+    ? notebooks.filter((notebook) => notebook === notebookToUpdate)
+    : notebooks
+
+  console.info(bold("Updating notebooks"))
+  console.info(
+    `  GitHub token: ${grey(token ? "****" : "[not provided]")} ${grey(`(${tokenSource})`)}`,
+  )
+  console.info(`  Output: ${grey(NOTEBOOKS_DIR)}`)
+  if (notebookToUpdate) {
+    console.info(`  Target: ${grey(notebookToUpdate)}`)
+    if (!candidates.length) {
+      console.warn(warningText(`  Skipped: target not found: ${notebookToUpdate}`))
+    }
+  }
+
+  let updated = 0
+  let skipped = 0
+  let failed = 0
+  for (let index = 0; index < candidates.length; index++) {
+    const result = await updateOneNotebook(
+      candidates[index],
+      index + 1,
+      candidates.length,
+      token,
+    )
+    if (result === "updated") updated++
+    else if (result === "skipped") skipped++
+    else failed++
+  }
+
+  if (notebookToUpdate && !candidates.length) skipped++
+
+  console.info(
+    `\n${bold("Finished")}  ${updated} updated, ${failed} failed, ${skipped} skipped`,
+  )
+  return failed === 0 && skipped === 0
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  updateNotebooks(process.argv[2])
+    .then((success) => {
+      if (!success) process.exitCode = 1
+    })
+    .catch((error: unknown) => {
+      console.error(
+        errorText(
+          `Failed to update notebooks: ${describeError(error, process.env.GITHUB_TOKEN?.trim() || "")}`,
+        ),
+      )
+      process.exitCode = 1
+    })
+}
