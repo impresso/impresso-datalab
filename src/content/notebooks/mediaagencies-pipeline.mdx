@@ -1,0 +1,556 @@
+---
+githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/mediaagencies_pipeline_demo.ipynb
+title: Media agencies recognition with impresso-pipelines package
+sha: a7f0914d136abed4f7c1c00be1ea01d70509c468
+date: 2026-12-16T13:19:31Z
+links:
+  - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
+    label: report a problem
+  - href: https://pypi.org/project/impresso-pipelines/
+    label: impresso-pipelines
+  - href: https://github.com/impresso/impresso-pipelines/tree/main/impresso_pipelines/mediaagencies
+    label: mediaagencies
+  - href: https://huggingface.co/impresso-project/mmbert-impresso-mediaagencies-ner
+    label: mmBERT Impresso Media Agencies NER
+  - href: https://github.com/impresso/impresso-pipelines
+    label: Impresso Pipelines package
+  - href: https://github.com/impresso/impresso-pipelines/blob/main/README_mediaagencies.md
+    label: Media Agencies pipeline documentation
+  - href: https://huggingface.co/impresso-project/mmbert-impresso-mediaagencies-ner
+    label: Media Agencies model
+  - href: https://impresso-project.ch/app/article/indeplux-1900-04-28-a-i0038
+    label: view in the Impresso web app
+  - href: https://impresso-project.ch/app
+    label: Impresso web app
+  - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/ocrqa_pipeline_demo.ipynb
+    label: OCR Quality Assessment demo
+  - href: https://github.com/impresso/impresso-pipelines/blob/main/README_mediaagencies.md
+    label: Media Agencies pipeline documentation
+  - href: https://creativecommons.org/licenses/by/4.0/
+    label: CC BY 4.0 License
+  - href: https://impresso-project.ch
+    label: Impresso - Media Monitoring of the Past
+  - href: http://p3.snf.ch/project-173719
+    label: CRSII5_173719
+  - href: https://data.snf.ch/grants/grant/213585
+    label: CRSII5_213585
+  - href: https://github.com/impresso/impresso-pyindexation/blob/master/LICENSE
+    label: GNU Affero General Public License
+googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/annotate/mediaagencies_pipeline_demo.ipynb
+---
+
+{/* cell:0 cell_type:markdown */}
+
+<a target="_blank" href="https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/annotate/mediaagencies_pipeline_demo.ipynb">
+  <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
+</a>
+
+If something doesn't work, you can [report a problem](https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md).
+
+{/* cell:1 cell_type:markdown */}
+## What is this notebook about?
+
+This notebook introduces the Media Agencies component of the [impresso-pipelines](https://pypi.org/project/impresso-pipelines/) Python package. The broader goal of the Impresso pipelines is to make the internal data processing workflows of the Impresso project reusable and accessible to others. Researchers, developers and digital humanities practitioners can apply these processing steps to their own text collections.
+
+In this notebook, we focus on the [mediaagencies](https://github.com/impresso/impresso-pipelines/tree/main/impresso_pipelines/mediaagencies) subpackage. It identifies mentions of **press agencies and radio stations** in newspaper text and links known sources to Wikidata. You will learn how to run the pipeline, locate mentions in the original text, and interpret and filter the results.
+
+
+
+## Why is this useful?
+
+Historical newspapers often name press agencies and radio stations when reporting news. These references offer clues about the sources newspapers cited and how they presented information to their readers. Finding them manually across thousands of articles would be time-consuming. The pipeline helps you identify relevant passages and turn those references into data you can compare.
+
+For example, you could use the annotations to investigate:
+
+- **Changes over time:** Did a newspaper begin citing radio broadcasts more often during a particular period?
+- **Differences between newspapers:** Which papers frequently mentioned the same agencies, and which cited different sources?
+- **Coverage of an event:** Which agencies or stations were cited in reports about a war, election or diplomatic crisis?
+- **Sources across languages:** Where does the same agency appear in French-, German- or English-language reporting?
+
+The results can help you select articles for close reading or build a starting dataset for studying patterns of source citation. Comparisons should account for differences in collection size, coverage and recognition quality.
+
+A mention tells us that a source is named in the text. It does not by itself establish that the source produced the article or verify the information attributed to it.
+
+## How it works
+
+Text → Tokenization → Media agency recognition → Filtering → Mentions and source summary
+
+- **Initialize**: Load the model and tokenizer from Hugging Face.
+- **Recognize**: Identify words that name a press agency or radio station and group them into a source mention, such as ‘BBC World Service’. Long documents are processed in overlapping chunks.
+- **Filter**: Optionally remove mentions below a confidence threshold or sources founded after the supplied publication year.
+- **Return results**: Keep the original character positions, attach known Wikidata identifiers, and summarize each source by its highest-scoring mention.
+
+## Technical background
+
+The default model is [mmBERT Impresso Media Agencies NER](https://huggingface.co/impresso-project/mmbert-impresso-mediaagencies-ner), a multilingual token-classification model based on ModernBERT. It uses the surrounding text to distinguish source names from other words. Internally, BIO labels mark the beginning (`B`), continuation (`I`) or absence (`O`) of a mention. The pipeline decodes these labels and maps them back to the original text.
+
+You do not need to implement these steps yourself. The examples below use the pipeline's public interface.
+
+{/* cell:2 cell_type:markdown */}
+## What will you learn?
+
+In this notebook, you will:
+
+- Identify press agencies and radio stations in a sample text.
+- Interpret mention details, confidence scores and the source summary.
+- Extract a mention using its character positions and look up its Wikidata identifier.
+- Adjust `min_score` and use publication dates to filter results.
+- Process several documents together, including documents with different dates.
+- Inspect diagnostics for token labels and long-document processing.
+- Recognize limitations when working with OCR errors, abbreviations and historical dates.
+
+{/* cell:3 cell_type:markdown */}
+## Useful resources
+
+- [Impresso Pipelines package](https://github.com/impresso/impresso-pipelines): source code and installation instructions.
+- [Media Agencies pipeline documentation](https://github.com/impresso/impresso-pipelines/blob/main/README_mediaagencies.md): input, output and configuration details.
+- [Media Agencies model](https://huggingface.co/impresso-project/mmbert-impresso-mediaagencies-ner): model information and files.
+
+{/* cell:4 cell_type:markdown */}
+## Prerequisites
+
+### Python knowledge
+
+This notebook is aimed at readers with basic Python experience. You should be comfortable with:
+
+- running notebook cells in order and restarting the kernel;
+- **strings**, including multi-line strings written with triple quotes (`"""..."""`);
+- **lists** and **dictionaries**, and reading values by key, such as `entity["label"]`;
+- **`for` loops** and printing values, including f-strings such as `f"{surface!r}"`;
+- calling a function with keyword arguments, such as `min_score=0.90`.
+
+No prior experience with machine learning or Hugging Face models is needed.
+
+### Installation and setup
+
+Start by installing `impresso-pipelines` with the `mediaagencies` extra. This example uses package version `0.6.1.3` and model revision `v2.1.0`. Use Python 3.12, as in this repository's shared setup.
+
+The model is downloaded from Hugging Face when you initialize the pipeline for the first time. An internet connection and enough memory to load the model are needed (~1.5 GB). Subsequent initializations can reuse the cached files. An Impresso API account is not required.
+
+The pipeline selects an available accelerator (CUDA or Apple Silicon MPS), falling back to CPU. CPU execution can be slower. You can select CPU explicitly with `device="cpu"`.
+
+{/* cell:5 cell_type:code */}
+```python
+%pip install "impresso-pipelines[mediaagencies]==0.6.1.3"
+```
+
+{/* cell:6 cell_type:markdown */}
+> After installation, you may need to restart the kernel. In Google Colab, go to *Runtime* and select *Restart session*, then continue with the imports below.
+
+
+{/* cell:7 cell_type:markdown */}
+## Basic Usage
+
+Start by importing the pipeline. Initialize it once and reuse it for the examples below. Please be patient during the first model download.
+
+{/* cell:8 cell_type:code */}
+```python
+from impresso_pipelines.mediaagencies import MediaAgenciesPipeline
+
+mediaagencies_pipeline = MediaAgenciesPipeline(
+    model="impresso-project/mmbert-impresso-mediaagencies-ner",
+    revision="v2.1.0",
+)
+```
+
+{/* cell:9 cell_type:markdown */}
+Once the pipeline is initialized, provide the text you would like to annotate. For the main walkthrough, we use a real newspaper extract: the short news column *Dernière heure – Service spécial* from *L'indépendance luxembourgeoise*, published on 28 April 1900, page 3 (provided by the National Library of Luxembourg; Impresso article ID `indeplux-1900-04-28-a-i0038`, [view in the Impresso web app](https://impresso-project.ch/app/article/indeplux-1900-04-28-a-i0038)).
+
+Columns like this reprinted telegrams received from news agencies and credited the agency at the end of each item, here `(Havas.)` and `(Havas Reuter.)`. The text below is the article's OCR transcript as it appears in Impresso. It contains recognition errors such as `grévisLs`, `Tarquie` or `gnerre`; we keep them, because your own collection will contain similar noise.
+
+Exact spans and confidence scores depend on the model's predictions; inspect your own output rather than assuming every name will be detected.
+
+{/* cell:10 cell_type:code */}
+```python
+text = """DERNIERE HEURE
+SERVICE SPECIAL
+Lille, 27 avril. — Les grévisLs réunis
+ce soir à la Maisoo du peuple ont
+décidé la grève générale d s fileurs, malgré
+la tentative de conciliatioo faite ce matio
+par le préfet. (Havas.)
+Berlin, 27 avril. — D'après la
+Gazette de l'Allemagne du Nord le prince
+Hohenlohe, chauc lijr de l’Empire, a
+l'intention de rentrer à Berlin sprès-demain.
+(Havas Reuter.)
+Francfort, 27 avril. — On mindjde
+Constantinople à la Gaeelte de Francfort :
+Les Etats-Unis ont repoussé la demande
+de la Tarquie concernant l'achat de
+navires de gnerre. Ils ont exigé le paie-
+m ut direct de l’indemnité qo’ils
+réclam nt. (Havas Reuter.)
+Barcelone, 27 avril. — Le vapeur
+Montevideo est parti aujourd'hui pour
+Liverpool ayant à bord 11 auarchi tes
+auxquels le gouvernement espagnol a
+accordé une commutation de peine et qui
+se proposent de s’établir à Londres."""
+
+result = mediaagencies_pipeline(text)
+result
+```
+
+{/* cell:11 cell_type:markdown */}
+**Interpretation of the result:**
+
+The pipeline returns a dictionary with two lists:
+
+- `entities`: every detected mention. The extract credits Havas three times and Reuter twice, so this list contains five mentions.
+- `summary`: one entry per normalized source label, sorted by its highest mention score. Here the five mentions collapse into two sources, Havas and Reuters. This is a source list, not a count of mentions.
+
+Each entry in `entities` contains:
+
+| Field | Meaning |
+| --- | --- |
+| `surface` | The exact substring recognized in the input text. |
+| `label` | A normalized source label, such as `org.ent.pressagency.reuters` or `org.ent.radiostation.bbc`. |
+| `wkdata_qid` | A Wikidata identifier when a mapping is available; otherwise `None`. |
+| `start_year` | The recorded start year for the source, when available. |
+| `start`, `stop` | Character positions in the original text: start is included, stop is excluded. |
+| `score` | The mean token confidence for this mention, between 0 and 1. |
+
+Each `summary` entry contains `uid` (the normalized label), `wkdata_qid`, and the highest mention `score` for that label. A high score means the model is confident about its prediction, but it can still identify the wrong source or capture only part of its name.
+
+**What the model found in this extract:**
+
+- All five agency credits were detected, each with a score close to 1.0.
+- The historical spelling `Reuter` (the agency was named after its founder, Paul Julius Reuter) is normalized to the label `org.ent.pressagency.reuters`.
+- The joint credit `(Havas Reuter.)` produces two separate, adjacent mentions, one per agency, rather than one combined span.
+- The column also cites two newspapers, the *Gazette de l'Allemagne du Nord* and the *Gazette de Francfort*. They are sources of information, but not press agencies or radio stations, so the model correctly leaves them out.
+- OCR errors elsewhere in the text did not affect the agency credits. Errors inside an agency name itself are more likely to cause missed mentions, as shown in the limitations section.
+
+{/* cell:12 cell_type:code */}
+```python
+# Inspect all mentions and the separate list of unique sources.
+for entity in result["entities"]:
+    print(entity["surface"], entity["label"], round(entity["score"], 3))
+
+print("\nSource summary:")
+result["summary"]
+```
+
+{/* cell:13 cell_type:markdown */}
+### Locate mentions and look up sources
+
+Character positions let you recover a mention directly from the original text. They count from zero, and `stop` points to the first character after the mention. For example, the first `(Havas Reuter.)` credit yields `Havas` at positions 373–378 and `Reuter` at 379–385: two mentions separated by a single space.
+
+A Wikidata identifier is not itself a URL. We can use it to build a link. Some known sources have no mapping yet, so check for `None` before building the link.
+
+{/* cell:14 cell_type:code */}
+```python
+for entity in result["entities"]:
+    surface = text[entity["start"]:entity["stop"]]
+    qid = entity["wkdata_qid"]
+    link = f"https://www.wikidata.org/wiki/{qid}" if qid else "No Wikidata mapping"
+    print(f"{surface!r} [{entity['start']}:{entity['stop']}] → {link}")
+```
+
+{/* cell:15 cell_type:markdown */}
+## Advanced Usage
+
+The following options help you control the output and understand the processing:
+
+- `min_score`: remove mentions below a confidence threshold, for example `0.90`. By default, no additional score threshold is applied.
+- `publication_date`: the date of the document you are annotating, supplied by you.
+- `filter_anachronistic`: when set to `True`, uses the year from `publication_date` to remove detected sources whose recorded start year is later than the document year. For example, it removes the BBC (start year 1922) from results for a document dated 1920. Supplying a date alone does not enable filtering, and enabling the filter without a date has no effect. The filter is disabled by default.
+- `batch_size`: the number of model chunks processed together. It can be supplied during initialization or for one call.
+- `diagnostics`: add original text, tokens, token positions, BIO labels, token scores and chunking information.
+
+These options belong to `MediaAgenciesPipeline`.
+
+{/* cell:16 cell_type:markdown */}
+**Example 1:** `min_score`
+
+Set a threshold to keep only mentions whose score is at least `0.90`. This filters the decoded mentions and then rebuilds the summary.
+
+In the 1900 extract, every mention scores close to 1.0, so a threshold of `0.90` would remove nothing. To show the effect, we use a short **synthetic text written for this demonstration**, not a quotation from a newspaper. It names the German press agency twice, in full and as the abbreviation `(dpa)`. The model is less certain about the short abbreviation, which gives the threshold something to remove.
+
+{/* cell:17 cell_type:code */}
+```python
+# Synthetic example: written for this demonstration, not a newspaper quotation.
+synthetic_text = """The BBC World Service provided an update.
+Die Deutsche Presse-Agentur (dpa) meldet weitere Gespräche."""
+
+unfiltered_result = mediaagencies_pipeline(synthetic_text)
+filtered_result = mediaagencies_pipeline(synthetic_text, min_score=0.90)
+
+print("Before filtering:", [(e["surface"], round(e["score"], 3)) for e in unfiltered_result["entities"]])
+print("After filtering: ", [(e["surface"], round(e["score"], 3)) for e in filtered_result["entities"]])
+filtered_result["summary"]
+```
+
+{/* cell:18 cell_type:markdown */}
+With model `v2.1.0`, the abbreviation `dpa` scores about 0.85 and is removed, while `BBC` and `Deutsche Presse-Agentur` remain. dpa still appears in the summary, because its full-name mention passed the threshold. Filtering removes individual mentions; a source disappears from the summary only when all of its mentions fall below the threshold.
+
+A higher threshold can reduce low-confidence predictions, but it may also remove correct mentions. A lower threshold cannot recover a source the model did not recognize. Choose a threshold by inspecting examples from your own collection.
+
+{/* cell:19 cell_type:markdown */}
+**Example 2:** `publication_date` and `filter_anachronistic`
+
+Imagine the following text has been assigned a publication year of 1920. The pipeline's mapping records Reuters as starting in 1851 and the BBC in 1922.
+
+This is a deliberately inconsistent example to show the filter. It does not represent an actual newspaper extract.
+
+> **Predict before you run:** which of the two sources will remain after date filtering?
+
+{/* cell:20 cell_type:code */}
+```python
+dated_text = "Reuters reported the news. The BBC World Service provided an update."
+
+without_date_filter = mediaagencies_pipeline(dated_text)
+with_date_filter = mediaagencies_pipeline(
+    dated_text,
+    publication_date="1920-05-10",
+    filter_anachronistic=True,
+)
+
+print("Without date filtering:")
+print(without_date_filter["summary"])
+print("\nWith date filtering:")
+print(with_date_filter["summary"])
+```
+
+{/* cell:21 cell_type:markdown */}
+Reuters (1851) is kept and the BBC (1922) is removed, because the BBC did not exist yet in 1920. Did your prediction match?
+
+The date is supplied by you; the pipeline does not infer it from the text. You can provide an integer year or a string containing a four-digit year. The filter uses the year only, not the exact month or day.
+
+Sources are removed only when a supplied year is earlier than their known start year. If the publication year or source start year is missing, this filter cannot exclude that source. A historical date filter is a useful aid, but does not replace checking source histories and document metadata.
+
+{/* cell:22 cell_type:markdown */}
+**Example 3:** Process several documents together
+
+Pass a list of strings to get one result per document, in the same order. Here we use three short **synthetic** examples in French, German and English, written for this demonstration rather than quoted from newspapers. `batch_size` controls how many model chunks run together, rather than the number of documents returned.
+
+{/* cell:23 cell_type:code */}
+```python
+texts = [
+    "Selon l'Agence Havas, les négociations se poursuivent à Paris.",
+    "Die Deutsche Presse-Agentur (dpa) berichtet aus Berlin.",
+    "Reuters reported from London. The BBC World Service broadcast the news.",
+]
+
+results = mediaagencies_pipeline(texts, batch_size=4)
+for document_number, document_result in enumerate(results, start=1):
+    print(f"Document {document_number}:", document_result["summary"])
+```
+
+{/* cell:24 cell_type:markdown */}
+For a collection with different publication dates, use `predict_many` and its plural `publication_dates` parameter. The dates must be in the same order as the texts, with one date per document. Use `None` for an unknown date. The dates below are invented for the demonstration.
+
+In contrast, passing a single `publication_date` to a call on a list applies that date to every document.
+
+{/* cell:25 cell_type:code */}
+```python
+dated_results = mediaagencies_pipeline.predict_many(
+    texts,
+    publication_dates=["1898-05-14", "1955-06-01", "1920-05-10"],
+    filter_anachronistic=True,
+    batch_size=4,
+)
+
+for document_number, document_result in enumerate(dated_results, start=1):
+    print(f"Document {document_number}:", document_result["summary"])
+```
+
+{/* cell:26 cell_type:markdown */}
+**Example 4 (optional):** `diagnostics`
+
+Enable diagnostics to see the tokens and labels behind a prediction. `B-` begins a mention, `I-` continues it, and `O` marks a token outside a detected mention. Token scores are confidence values for the predicted labels.
+
+{/* cell:27 cell_type:code */}
+```python
+diagnostic_result = mediaagencies_pipeline(text, diagnostics=True)
+
+for token, label, score in zip(
+    diagnostic_result["tokens"],
+    diagnostic_result["token_labels"],
+    diagnostic_result["token_scores"],
+):
+    print(f"{token:<20} {label:<45} {score:.3f}")
+```
+
+{/* cell:28 cell_type:markdown */}
+The extra `token_start_offsets` and `token_end_offsets` fields locate each token in the original text. Diagnostics describe decoding before the optional mention filters; token labels can therefore still show a mention excluded by `min_score` or the date filter.
+
+{/* cell:29 cell_type:markdown */}
+**Example 5 (optional):** Long documents
+
+Long articles can exceed the model's input limit. The pipeline processes them in overlapping chunks, combines the predictions and retains character positions in the full original text.
+
+We repeat a short **synthetic** sentence, written for this demonstration rather than quoted from a newspaper, to create a long input without downloading a dataset. This example demonstrates processing, rather than evaluating recognition quality.
+
+{/* cell:30 cell_type:code */}
+```python
+long_text = ("Reuters reported from London. The BBC World Service provided an update. " * 50).strip()
+long_result = mediaagencies_pipeline(long_text, batch_size=2, diagnostics=True)
+
+print("Mentions:", len(long_result["entities"]))
+long_result["inference_diagnostics"]
+```
+
+{/* cell:31 cell_type:markdown */}
+`annotation_tokens` counts the text tokens and `model_chunks` shows how many primary chunks were processed. `overlapping_annotation_tokens` describes overlap between chunks; `overlap_replacements` counts tokens for which a later chunk supplied a more complete representation. `rescued_tokens` lists the positions of tokens the pipeline had to process separately because they received no prediction during chunk processing. An empty list means no tokens needed this extra step.
+
+The pipeline also records aggregate batching and timing information from its **most recent call** in `last_inference_stats`. Larger batches can help on an accelerator but also use more memory. Reduce `batch_size` if you run out of memory.
+
+{/* cell:32 cell_type:code */}
+```python
+# Inspect these immediately after the long-document call.
+mediaagencies_pipeline.last_inference_stats
+```
+
+{/* cell:33 cell_type:markdown */}
+**Example 6:** Combine the options
+
+You can combine confidence filtering, date filtering and diagnostics in one call. This example uses the 1900 extract with its real publication date, 28 April 1900. Havas (founded 1835) and Reuters (1851) both existed by then, and all mentions score above `0.90`, so every mention is kept. With real, correctly dated documents, the filters often remove nothing; they matter most for noisy predictions and misdated or undated collections.
+
+{/* cell:34 cell_type:code */}
+```python
+mediaagencies_pipeline(
+    text,
+    min_score=0.90,
+    publication_date="1900-04-28",
+    filter_anachronistic=True,
+    diagnostics=True,
+)
+```
+
+{/* cell:35 cell_type:markdown */}
+### Model versions and offline use (optional)
+
+The model and revision are selected when you initialize the pipeline, not when you annotate a text. Keeping the package version and model revision in your research notes makes results easier to reproduce.
+
+Set `local_files_only=True` to load the model without downloading anything. This works only if all files for the exact model version (`v2.1.0` here) are already saved in the Hugging Face cache folder used by your current session. A model downloaded in Docker or Colab is not automatically available to a notebook running directly on your Mac. If files are missing, first initialize the pipeline with `local_files_only=False` while connected to the internet, then try offline mode again.
+
+{/* cell:36 cell_type:code */}
+```python
+# Optional: requires all files for v2.1.0 in this session's Hugging Face cache.
+# offline_pipeline = MediaAgenciesPipeline(
+#     model="impresso-project/mmbert-impresso-mediaagencies-ner",
+#     revision="v2.1.0",
+#     local_files_only=True,
+# )
+# offline_pipeline(text)
+```
+
+{/* cell:37 cell_type:markdown */}
+## Limitations of the Media Agencies Pipeline
+
+- **Source coverage:** the current model recognizes press agencies and radio stations in its label set. It does not identify every organization or every possible source, such as arbitrary newspaper titles.
+- **OCR and context:** misspellings, broken words and ambiguous abbreviations can cause missed mentions or wrong labels. Performance can differ between languages and collections.
+- **Mention boundaries:** a prediction may cover only part of a source name. The character positions match the predicted span, which is not necessarily the full name a human would annotate.
+- **Wikidata mappings:** some labels have no identifier yet. Treat `None` as a missing mapping, not as an unrecognized mention.
+- **Historical filtering:** the date filter uses one saved start year for each source. However, an organization may have operated earlier under another name, and the model may identify that earlier name as the later organization. The filter could then remove a historically valid mention. Review these cases before discarding them from your analysis.
+- **Scores:** high confidence does not guarantee a correct prediction or prove that the named source authored the text.
+
+Try comparing clean and altered text. Both sentences below are **synthetic**: the first was written for this demonstration, and the second is the same sentence with **deliberately introduced OCR errors** (`Reutcrs`, `B B C`, `Servlce`). It is an illustration, not a benchmark or a promise that the predictions will always differ.
+
+{/* cell:38 cell_type:code */}
+```python
+# Synthetic example: a clean sentence and a copy with deliberately introduced OCR errors.
+ocr_examples = [
+    "Reuters reported from London. The BBC World Service broadcast the news.",
+    "Reutcrs reported from London. The B B C World Servlce broadcast the news.",
+]
+
+ocr_results = mediaagencies_pipeline(ocr_examples)
+for example, example_result in zip(ocr_examples, ocr_results):
+    print(example)
+    print(example_result["entities"])
+    print()
+```
+
+{/* cell:39 cell_type:markdown */}
+Empty input returns empty lists. Text with no recognized sources can also return empty lists; this does not prove that the document contains no source references.
+
+{/* cell:40 cell_type:code */}
+```python
+mediaagencies_pipeline("")
+```
+
+{/* cell:41 cell_type:markdown */}
+## Your turn: try your own extract
+
+Apply the pipeline to a text from your own research. You can copy the OCR transcript of an article from the [Impresso web app](https://impresso-project.ch/app), as we did for the 1900 example, or use a text from another digitized collection.
+
+1. Replace `my_text` with a short extract (a few paragraphs) and `my_publication_date` with its publication date.
+2. Run the cell and **inspect the mention boundaries**: does each span cover the full agency or station name? Did the model miss a name you expected, or label words that do not name a source?
+3. **Explain one filtering decision**: pick a mention that was kept or removed by `min_score=0.90` and the date filter, and explain why, using its `score` and `start_year`. If nothing was removed, try a higher threshold or an earlier date and describe what changes.
+
+{/* cell:42 cell_type:code */}
+```python
+# Replace the text and date below with an extract from your own collection.
+my_text = """Paste a short newspaper extract here."""
+my_publication_date = "1900-04-28"  # a "YYYY-MM-DD" string or a year
+
+my_result = mediaagencies_pipeline(my_text)
+my_filtered_result = mediaagencies_pipeline(
+    my_text,
+    min_score=0.90,
+    publication_date=my_publication_date,
+    filter_anachronistic=True,
+)
+
+print("All detected mentions:")
+for entity in my_result["entities"]:
+    span = my_text[entity["start"]:entity["stop"]]
+    print(f"  {span!r} [{entity['start']}:{entity['stop']}] {entity['label']} "
+          f"score={entity['score']:.3f} start_year={entity['start_year']}")
+
+kept = {(e["start"], e["stop"]) for e in my_filtered_result["entities"]}
+removed = [e for e in my_result["entities"] if (e["start"], e["stop"]) not in kept]
+print("\nRemoved by the filters:", [(e["surface"], round(e["score"], 3), e["start_year"]) for e in removed] or "none")
+```
+
+{/* cell:43 cell_type:markdown */}
+## Conclusion
+
+In this notebook, we explored how to identify press agencies and radio stations with `MediaAgenciesPipeline`. We inspected mention spans and source summaries, used confidence and publication-year filters, processed multiple documents, and examined diagnostics for long texts.
+
+The pipeline provides a consistent way to annotate source mentions in your own collection. Inspect a sample of the results before using them for historical comparisons, and record the package version, model revision and filtering choices alongside your annotations.
+
+{/* cell:44 cell_type:markdown */}
+## Next steps
+
+- Explore the [OCR Quality Assessment demo](https://github.com/impresso/impresso-datalab-notebooks/blob/main/annotate/ocrqa_pipeline_demo.ipynb) for another view on your input text.
+- Consult the [Media Agencies pipeline documentation](https://github.com/impresso/impresso-pipelines/blob/main/README_mediaagencies.md) for configuration details.
+
+{/* cell:45 cell_type:markdown */}
+---
+## Project and License info
+
+### Notebook credits [![CreditLogo.png](data:image/png;base64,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)](https://credit.niso.org/)
+
+**Writing - Original draft:** Glebs Vinarskis. **Conceptualization:** Simon Clematide. **Writing - Review & Editing**: Caio Mello. **Datalab editorial board:** Caio Mello (Managing), Cao Vy, Pauline Conti, Marten Düring, Martin Grandjean. **Supervision:** Simon Clematide. **Funding acquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
+
+
+
+
+This notebook is published under [CC BY 4.0 License](https://creativecommons.org/licenses/by/4.0/)
+
+<a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+  <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by.png"  width="100" alt="Open In Colab"/>
+</a>
+
+
+
+
+### Impresso project
+
+[Impresso - Media Monitoring of the Past](https://impresso-project.ch) is an interdisciplinary research project that aims to develop and consolidate tools for processing and exploring large collections of media archives across modalities, time, languages and national borders. The first project (2017-2021) was funded by the Swiss National Science Foundation under grant No. [CRSII5_173719](http://p3.snf.ch/project-173719) and the second project (2023-2027) by the SNSF under grant No. [CRSII5_213585](https://data.snf.ch/grants/grant/213585) and the Luxembourg National Research Fund under grant No. 17498891.
+
+
+
+### License
+
+All Impresso code is published open source under the [GNU Affero General Public License](https://github.com/impresso/impresso-pyindexation/blob/master/LICENSE) v3 or later.
+
+
+---
+
+<p align="center">
+  <img src="https://github.com/impresso/impresso.github.io/blob/master/assets/images/3x1--Yellow-Impresso-Black-on-White--transparent.png?raw=true" width="350" alt="Impresso Project Logo"/>
+</p>

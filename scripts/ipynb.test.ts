@@ -24,7 +24,7 @@ describe("extractMdFromIpynbCells", () => {
       { href: "https://example.com/path?q=1", label: "Secure" },
       { href: "http://example.org/", label: "Insecure" },
     ])
-    expect(content).toContain("[{label}]({wp})")
+    expect(content).toContain("[&#123;label}](&#123;wp})")
   })
 
   it("does not extract template links from code cells", () => {
@@ -46,5 +46,52 @@ describe("extractMdFromIpynbCells", () => {
 
     expect(content).toContain("Opposite directions &lt;-- -->!")
     expect(content).toContain('print("<--")')
+  })
+
+  it("removes nested comments and escapes incomplete comment openers", () => {
+    const { content } = extractMdFromIpynbCells({}, [
+      {
+        cell_type: "markdown",
+        source:
+          "Before <!-- ordinary --> middle <!<!-- inner -->-->hidden--> after <!<!-- inner -->--<tag>",
+      },
+      { cell_type: "code", source: 'print("<!-- untouched -->")' },
+    ])
+
+    expect(content).toContain("Before  middle  after &lt;!--<tag>")
+    expect(content).toContain('print("<!-- untouched -->")')
+  })
+
+  it("escapes literal markdown braces without changing code or HTML", () => {
+    const source = [
+      '> Failed: 409 {“status”:409}',
+      "Already escaped: \\{value}",
+      "Inline code: `{value}`",
+      "```python",
+      'print({"value": 1})',
+      "```",
+      "- Nested code:",
+      "  ```python",
+      '  print({"nested": 1})',
+      "  ```",
+      "",
+      "Another {value}",
+      '<a href="{url}">Link</a>',
+      "[Template](https://example.com/{id})",
+    ].join("\n")
+
+    const { content, links } = extractMdFromIpynbCells({}, [
+      { cell_type: "markdown", source },
+      { cell_type: "code", source: 'print({"value": 1})' },
+    ])
+
+    expect(content).toContain('> Failed: 409 &#123;“status”:409}')
+    expect(content).toContain("Already escaped: \\{value}")
+    expect(content).toContain("Inline code: `{value}`")
+    expect(content).toContain('print({"value": 1})')
+    expect(content).toContain('  print({"nested": 1})')
+    expect(content).toContain("Another &#123;value}")
+    expect(content).toContain('<a href="{url}">Link</a>')
+    expect(links).toEqual([])
   })
 })

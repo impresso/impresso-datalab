@@ -1,10 +1,10 @@
 ---
-title: A quick guide to searching with Impresso library
+title: A quick guide to searching with the Impresso Python library
 githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/starter/search_ImpressoAPI.ipynb
 authors:
   - impresso-team
-sha: 7c77496ce10202b8ad19a90d088a95f4aa18ef24
-date: 2026-06-02T07:12:36Z
+sha: 772c7b8fbf5f6d66c79741fd21059fd172cc800d
+date: 2026-12-14T15:35:33Z
 googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/starter/search_ImpressoAPI.ipynb
 links:
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
@@ -27,8 +27,6 @@ links:
     label: Introduction to the Impresso Python Library
   - href: https://impresso.github.io/impresso-py/
     label: documentation here
-  - href: data:image/png;base64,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
-    label: "![CreditLogo.png"
   - href: https://creativecommons.org/licenses/by/4.0/
     label: CC BY 4.0 License
   - href: https://impresso-project.ch
@@ -236,32 +234,33 @@ client.entities.find(term="James Cameron")
 ```
 
 {/* cell:29 cell_type:markdown */}
-> PS: There are various entities (10) mentioning James Cameron. We are looking for the film director, so we use the first one in the output. You can check to whom each of the outputs refer by clicking on 'see this result in the Impresso App'. 
-
-Search by entity ID. 
+Search by entity ID by coping the 'id' from the previous cell output. 
 
 {/* cell:30 cell_type:code */}
 ```python
-client.search.find(entity_id="2-50-James_Cameron")
+client.search.find(entity_id="Q42574")
 ```
 
 {/* cell:31 cell_type:markdown */}
+> Tip: You can also look for people by their id using the Wikidata website. To find who 'Q42574' is, run a search on the platform https://www.wikidata.org/wiki/Special:Search
+
+{/* cell:32 cell_type:markdown */}
 You can retrieve all content items that mention both the entities James Cameron **AND** Leonardo Dicaprio.
 
-{/* cell:32 cell_type:code */}
+{/* cell:33 cell_type:code */}
 ```python
-client.search.find(entity_id=AND("2-50-James_Cameron", "2-50-Leonardo_DiCaprio"))
+client.search.find(entity_id=AND("Q42574", "Q38111"))
 ```
 
-{/* cell:33 cell_type:markdown */}
+{/* cell:34 cell_type:markdown */}
 Also, find all content items that mention the word 'titanic' and either the entities James Cameron **OR** Barbara Stanwyck (actress in the film [Titanic (1953)](https://en.wikipedia.org/wiki/Titanic_(1953_film)))
 
-{/* cell:34 cell_type:code */}
+{/* cell:35 cell_type:code */}
 ```python
-client.search.find(term="titanic", entity_id=OR("2-50-James_Cameron", "2-50-Barbara_Stanwyck"))
+client.search.find(term="titanic", entity_id=OR("Q42574", "Q94002"))
 ```
 
-{/* cell:35 cell_type:markdown */}
+{/* cell:36 cell_type:markdown */}
 ### Argument `newspaper_id`
 
 Retrieve content items that have been published by a specific newspaper with their acronym. 
@@ -270,140 +269,141 @@ But how do I find the newspapers' acronyms?
 
 You can simply use [Facets search](https://dev.impresso-project.ch/public-api/v1/docs/#/search-facets/getSearchFacet) method to retrieve all newspapers that are relevant to your keyword search. The acronyms are shown in **value** column.
 
-{/* cell:36 cell_type:code */}
+{/* cell:37 cell_type:code */}
 ```python
 df_newspapers = client.search.facet("newspaper", term="titanic", limit=100)
 df_newspapers.df
 ```
 
-{/* cell:37 cell_type:markdown */}
+{/* cell:38 cell_type:markdown */}
 In the case below, search for 'titanic' in either EXP (L'Express) or GDL (Gazette de Lausanne)
 
-{/* cell:38 cell_type:code */}
+{/* cell:39 cell_type:code */}
 ```python
 client.search.find(term="titanic", newspaper_id=OR("EXP", "GDL"))
 ```
 
-{/* cell:39 cell_type:markdown */}
+{/* cell:40 cell_type:markdown */}
 ### `DateRange` class
 
 By using `DateRange`, you can delimit a timeframe for your search. In the example below, you will find content items mentioning the word 'titanic', published between 15th April 1912 (date of the accident) and 1st January 1913. 
 
-{/* cell:40 cell_type:code */}
+{/* cell:41 cell_type:code */}
 ```python
 from impresso import DateRange
 
 client.search.find(term="titanic", date_range=DateRange("1912-04-15", "1913-01-01"))
 ```
 
-{/* cell:41 cell_type:markdown */}
+{/* cell:42 cell_type:markdown */}
 You can also search for content items published outside the date range by using the `~` .
 
-{/* cell:42 cell_type:code */}
+{/* cell:43 cell_type:code */}
 ```python
 from impresso import DateRange
 
 client.search.find(term="titanic", date_range=~DateRange("1912-04-15", "1913-01-01"))
 ```
 
-{/* cell:43 cell_type:markdown */}
+{/* cell:44 cell_type:markdown */}
 ### Argument `language`
 
 Search for the term "titanic" in content items in German or English language.
 
-{/* cell:44 cell_type:code */}
+{/* cell:45 cell_type:code */}
 ```python
 client.search.find(term="titanic", language=OR("de", "en"))
 ```
 
-{/* cell:45 cell_type:markdown */}
+{/* cell:46 cell_type:markdown */}
 ### Argument `collection_id`
 You can display all content items you saved in one of your collections.
 
-{/* cell:46 cell_type:code */}
+{/* cell:47 cell_type:code */}
 ```python
 client.search.find(collection_id="ADD_COLLECTION_ID_HERE")
 ```
 
-{/* cell:47 cell_type:markdown */}
+{/* cell:48 cell_type:markdown */}
 To find the id of one of your collections, you can use the code below:
 
-{/* cell:48 cell_type:code */}
+{/* cell:49 cell_type:code */}
 ```python
 client.search.facet("collection")
 ```
 
-{/* cell:49 cell_type:markdown */}
+{/* cell:50 cell_type:markdown */}
 ### Argument `country`
 
 Find all content items published in either of the two specified countries.
 
-{/* cell:50 cell_type:code */}
+{/* cell:51 cell_type:code */}
 ```python
 client.search.find(term="titanic", country=OR("FR", "CH"))
 ```
 
-{/* cell:51 cell_type:markdown */}
+{/* cell:52 cell_type:markdown */}
 ### Argument `partner_id`
 
 Limit search to content items provided by a specific partner of the Impresso project. E.g.: BNL (Bibliothèque nationale du Luxembourg).
 
-{/* cell:52 cell_type:code */}
+{/* cell:53 cell_type:code */}
 ```python
-client.search.find(term="titanic", partner_id="Migros")
+client.search.find(term="titanic", partner_id="BNL")
 ```
 
-{/* cell:53 cell_type:markdown */}
+{/* cell:54 cell_type:markdown */}
 But how do I find the partners' acronyms?
 
 Simply use [Facets search](https://dev.impresso-project.ch/public-api/v1/docs/#/search-facets/getSearchFacet) method to retrieve all partners that are relevant to your keyword search. The acronyms are shown in value column:
 
-{/* cell:54 cell_type:code */}
+{/* cell:55 cell_type:code */}
 ```python
 df_partners = client.search.facet("partner", limit=100)
 df_partners.df
 ```
 
-{/* cell:55 cell_type:markdown */}
+{/* cell:56 cell_type:markdown */}
 ## Part 3: Searching with Facets
 
 Facets search is a way to get statistics for your search using Impresso metadata. Facets search methods have the same attributes as the search method.
 
 Some of these Facet search methods have been used above already. Here you will find more:
 
-{/* cell:56 cell_type:markdown */}
+{/* cell:57 cell_type:markdown */}
 ### Date range
 
 Get the number of content items that mention 'titanic', published on a particular date.
 
-{/* cell:57 cell_type:code */}
+{/* cell:58 cell_type:code */}
 ```python
-client.search.facet("daterange", term="titanic")
+result = client.search.facet(facet="daterange", term="titanic", limit=400)
+df = result.df
 ```
 
-{/* cell:58 cell_type:markdown */}
+{/* cell:59 cell_type:markdown */}
 ### Year
 
 Get the number of content items that mention 'titanic', published during a particular year.
 
-{/* cell:59 cell_type:code */}
+{/* cell:60 cell_type:code */}
 ```python
 client.search.facet("year", term="titanic")
 ```
 
-{/* cell:60 cell_type:markdown */}
+{/* cell:61 cell_type:markdown */}
 ### Month
 
 Get the number of content items that mention 'titanic', published during a particular month.
 
 > PS: Months are represented by numbers in column 'value'. 1 = January.
 
-{/* cell:61 cell_type:code */}
+{/* cell:62 cell_type:code */}
 ```python
 client.search.facet("month", term="titanic") 
 ```
 
-{/* cell:62 cell_type:markdown */}
+{/* cell:63 cell_type:markdown */}
 ### Content length
 
 Count the number of content items that mention the word 'titanic', group results by content length.
@@ -414,25 +414,25 @@ Content length is grouped in bins of 100 words. Each bin is represented by an in
 - Index 1: content items with 101 - 200 words
 - Index 2: content items with 201 - 300 words, and so on. 
 
-{/* cell:63 cell_type:markdown */}
+{/* cell:64 cell_type:markdown */}
 > Reminder: In Impresso, a Content Item is the smallest unit of editorial content within a newspaper or radio collection. This can be an article (for newspapers) or a radio show or episode (for radio programs). Content items can also vary by type, including articles, advertisements, tables, images, and more. Please note that when a newspaper does not have segmentation (OLR) content items for this title correspond to pages.
 
-{/* cell:64 cell_type:code */}
+{/* cell:65 cell_type:code */}
 ```python
 client.search.facet("contentLength", term="titanic") 
 ```
 
-{/* cell:65 cell_type:markdown */}
+{/* cell:66 cell_type:markdown */}
 ### Country
 
 Get the number of content items that mention 'titanic', grouped by country of publication.
 
-{/* cell:66 cell_type:code */}
+{/* cell:67 cell_type:code */}
 ```python
 client.search.facet("country", term="titanic")
 ```
 
-{/* cell:67 cell_type:markdown */}
+{/* cell:68 cell_type:markdown */}
 ### Type
 
 Get the number of items that mention 'titanic', grouped by type of item.
@@ -443,92 +443,92 @@ Dictionary:
 * ar = article
 * ob = obtuary 
 
-{/* cell:68 cell_type:code */}
+{/* cell:69 cell_type:code */}
 ```python
 client.search.facet("type", term="titanic")
 ```
 
-{/* cell:69 cell_type:markdown */}
+{/* cell:70 cell_type:markdown */}
 ### Topic
 
 Find topics that the content items mentioning 'titanic' are related to.
 
-{/* cell:70 cell_type:code */}
+{/* cell:71 cell_type:code */}
 ```python
 client.search.facet("topic", term="titanic")
 ```
 
-{/* cell:71 cell_type:markdown */}
+{/* cell:72 cell_type:markdown */}
 ### Collection
 
 Find within your collections, a collection in which a content items containing 'titanic' is stored. This will just work if you have a collection in Impresso. 
 
-{/* cell:72 cell_type:code */}
+{/* cell:73 cell_type:code */}
 ```python
 client.search.facet("collection", term="titanic")
 ```
 
-{/* cell:73 cell_type:markdown */}
+{/* cell:74 cell_type:markdown */}
 ### Newspaper
 
 Find newspapers in which content items mentioning the keyword 'titanic' have been published in.
 
-{/* cell:74 cell_type:code */}
+{/* cell:75 cell_type:code */}
 ```python
 client.search.facet("newspaper", term="titanic")
 ```
 
-{/* cell:75 cell_type:markdown */}
+{/* cell:76 cell_type:markdown */}
 ### Language
 
 Find the languages of content items mentioning the keyword 'titanic'.
 
-{/* cell:76 cell_type:code */}
+{/* cell:77 cell_type:code */}
 ```python
 client.search.facet("language", term="titanic")
 ```
 
-{/* cell:77 cell_type:markdown */}
+{/* cell:78 cell_type:markdown */}
 Find locations occurring in content items mentioning the keyword 'titanic'.
 
-{/* cell:78 cell_type:code */}
+{/* cell:79 cell_type:code */}
 ```python
 client.search.facet("location", term="titanic")
 ```
 
-{/* cell:79 cell_type:markdown */}
+{/* cell:80 cell_type:markdown */}
 ### Copyright
 
 Get copyright information for content items mentioning 'titanic'. Results are either 'in copyright' (in_cpy) or 'public' (pbl).
 
-{/* cell:80 cell_type:code */}
+{/* cell:81 cell_type:code */}
 ```python
 client.search.facet("copyright", term="titanic")
 ```
 
-{/* cell:81 cell_type:markdown */}
+{/* cell:82 cell_type:markdown */}
 ### Partner
 
 Get Impresso partners that provided content items mentioning 'titanic'.
 
-{/* cell:82 cell_type:code */}
+{/* cell:83 cell_type:code */}
 ```python
 client.search.facet("partner", term="titanic")
 ```
 
-{/* cell:83 cell_type:markdown */}
+{/* cell:84 cell_type:markdown */}
 ## Conclusion
 That's it for now! Next, you can explore:
 
 - the [Introduction to the Impresso Python Library](https://github.com/impresso/impresso-datalab-notebooks/blob/main/starter/basics_ImpressoAPI.ipynb) notebook, which demonstrates how to use the Impresso Library further, including managing collections and much more.
 - if you want to learn more about the Impresso Python library, you can find its [documentation here](https://impresso.github.io/impresso-py/).
 
-{/* cell:84 cell_type:markdown */}
+{/* cell:85 cell_type:markdown */}
 ---
 ## Project and License info
 
 ### Notebook credits [![CreditLogo.png](data:image/png;base64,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)](https://credit.niso.org/)
-**Writing - Original draft:** Roman Kalyakin. **Conceptualization:** Roman Kalyakin, Maud Ehrmann. **Software:** Roman Kalyakin. **Writing - Review & Editing:** Caio Mello. **Validation:** Sarah Oberbichler, Kirill Veprikov, Cao Vy. **Datalab editorial board:** Caio Mello (Managing), Pauline Conti, Emanuela Boros, Marten Düring, Juri Opitz, Martin Grandjean, Estelle Bunout. **Data curation & Formal analysis:** Maud Ehrmann, Emanuela Boros, Pauline Conti, Simon Clematide, Juri Opitz, Andrianos Michail. **Methodology:** Roman Kalyakin. **Supervision:** Marten Düring, Maud Ehrmann. **Funding aquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
+**Writing - Original draft:** Roman Kalyakin. **Conceptualization:** Roman Kalyakin, Maud Ehrmann. **Software:** Roman Kalyakin. **Writing - Review & Editing:** Caio Mello. **Validation:** Sarah Oberbichler, Kirill Veprikov, Cao Vy. **Datalab editorial board:** Caio Mello (Managing), Pauline Conti, Emanuela Boros, Marten Düring, Juri Opitz, Martin Grandjean, Estelle Bunout. **Data curation & Formal analysis:** Maud Ehrmann, Emanuela Boros, Pauline Conti, Simon Clematide, Juri Opitz, Andrianos Michail. **Methodology:** Roman Kalyakin. **Supervision:** Marten Düring, Maud Ehrmann. **Funding acquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
 
 
 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">

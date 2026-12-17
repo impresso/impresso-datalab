@@ -35,7 +35,7 @@ export type Notebook = {
     coding: string
     method: string
   }
-  authors: Author[]
+  authors?: Author[]
   date?: Date
   seealso?: Notebook[]
   showLinks?: boolean

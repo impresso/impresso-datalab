@@ -1,0 +1,847 @@
+---
+githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/data-handling/sampling_articles_into_collection.ipynb
+excerpt: This notebook demonstrates how to perform stratified sampling on search
+  results from the Impresso API. It allows you to systematically sample articles
+  by year and newspaper, and add them to a collection for further analysis.
+title: Stratified sampling of articles into an Impresso collection
+sha: dca4bd7a62df5bec4271abd5718fff67567b786e
+date: 2026-12-17T17:55:17Z
+links:
+  - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
+    label: report a problem
+  - href: https://impresso-project.ch/datalab/
+    label: Impresso Datalab Website
+  - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/starter/basics_ImpressoAPI.ipynb
+    label: Introduction to the Impresso Python library
+  - href: https://cssbook.net/content/chapter03.html
+    label: "Chapter 3: Programming concepts of data analysis"
+  - href: https://cssbook.net/
+    label: Computational Analysis of Communication
+  - href: https://github.com/ieg-dhr/NLP-Course4Humanities_2024/blob/main/Python_CrashCourse_1.ipynb
+    label: one
+  - href: https://github.com/ieg-dhr/NLP-Course4Humanities_2024/blob/main/Python_CrashCourse_2.ipynb
+    label: two
+  - href: https://orcid.org/0000-0002-1031-2759
+    label: Sarah Oberbichler
+  - href: https://vimeo.com/347022422
+    label: video tutorial on Impresso collections
+  - href: https://impresso-project.ch/datalab/
+    label: Impresso Datalab
+  - href: https://impresso-project.ch/app/
+    label: Impresso Web App
+  - href: https://impresso-project.ch/app/collections
+    label: your Impresso collection overview
+  - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/inspecting_my_collection.ipynb
+    label: Inspecting my collection
+  - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/create_impresso_collection_from_csv.ipynb
+    label: Create an Impresso collection from a CSV file
+  - href: https://impresso-project.ch/app/collections
+    label: Impresso Web App
+  - href: https://creativecommons.org/licenses/by/4.0/
+    label: CC BY 4.0 License
+  - href: https://impresso-project.ch
+    label: Impresso - Media Monitoring of the Past
+  - href: http://p3.snf.ch/project-173719
+    label: CRSII5_173719
+  - href: https://data.snf.ch/grants/grant/213585
+    label: CRSII5_213585
+  - href: https://github.com/impresso/impresso-pyindexation/blob/master/LICENSE
+    label: GNU Affero General Public License
+googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/data-handling/sampling_articles_into_collection.ipynb
+---
+
+{/* cell:0 cell_type:markdown */}
+
+<a target="_blank" href="https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/unpublished-notebooks/sampling_articles_into_collection1.ipynb">
+  <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
+</a>
+
+If something doesn't work, you can [report a problem](https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md).
+
+{/* cell:1 cell_type:markdown */}
+## What is this notebook about?
+
+A search in the Impresso corpus can return tens of thousands of results. How can you choose a manageable set for close reading across different newspapers and years?
+
+We group matching content items by newspaper and year, draw one item at random from each selected group and save the sample in an Impresso **collection**. You can then explore it in the Impresso Web App. We use articles as our example, although a search can also return other types of content items.
+
+We search for **“United Press International”** (UPI), an American news agency founded in 1958. **How did different newspapers mention UPI?** Did they credit the agency as a source or discuss it in the story?
+
+To access the data, you will need an Impresso account. If you do not have one yet, you can create it on the [Impresso Datalab Website](https://impresso-project.ch/datalab/).
+
+{/* cell:2 cell_type:markdown */}
+### Why is this useful?
+
+Imagine asking the first 30 students through the school gates what they think of school lunches. They might all belong to the same class. To hear from across the school, you could pick one student at random from each class. If you have time for fewer interviews than there are classes, first choose a few classes at random.
+
+The first 500 search results might likewise come from just a few newspapers. In **stratified sampling**, we divide the results into groups called *strata*. Each “class” here contains the matches from **one newspaper in one year**, such as the articles in the *Gazette de Lausanne* that mention UPI in 1962.
+
+A selected group with 3 matches contributes one item, just like a selected group with 3,000 matches. This gives less frequent sources more visibility.
+
+**What can you learn from the sample?** Compare how newspapers describe an event, look for different perspectives or trace changes in vocabulary over time. To estimate how common a viewpoint is across all matching items, you would need to account for their unequal chances of selection or use a different sampling design.
+
+{/* cell:3 cell_type:markdown */}
+### What will you learn?
+
+By the end of this notebook, you will be able to
+
+- **Use** facets to explore how search results are distributed across newspapers and years.
+- **Apply** stratified sampling to select items for close reading.
+- **Assess** how sampling decisions affect coverage and the interpretation of your findings.
+- **Document** your sampling procedure so that others can understand and repeat it.
+- **Create** and verify an Impresso collection for further analysis.
+
+{/* cell:4 cell_type:markdown */}
+## Getting started
+
+{/* cell:5 cell_type:markdown */}
+### Prerequisites
+
+Run the next cell to install or update the Impresso Python library. If you already imported it, restart the session (*Runtime → Restart session* in Colab), then continue below.
+
+{/* cell:6 cell_type:code */}
+```python
+%pip install -q "impresso>=0.9.22"
+```
+
+{/* cell:7 cell_type:markdown */}
+**Recommended resources**
+
+- [Introduction to the Impresso Python library](https://github.com/impresso/impresso-datalab-notebooks/blob/main/starter/basics_ImpressoAPI.ipynb)
+- [Chapter 3: Programming concepts of data analysis](https://cssbook.net/content/chapter03.html) in [Computational Analysis of Communication](https://cssbook.net/) by Van Atteveldt, Trilling & Calderón (2022)
+- Python crash course, parts [one](https://github.com/ieg-dhr/NLP-Course4Humanities_2024/blob/main/Python_CrashCourse_1.ipynb) and [two](https://github.com/ieg-dhr/NLP-Course4Humanities_2024/blob/main/Python_CrashCourse_2.ipynb), by [Sarah Oberbichler](https://orcid.org/0000-0002-1031-2759)
+- [video tutorial on Impresso collections](https://vimeo.com/347022422)
+
+{/* cell:8 cell_type:markdown */}
+### Connecting to Impresso
+
+In [Impresso Datalab](https://impresso-project.ch/datalab/), select *Get API Token*. Paste the token into the prompt when asked. We will use `client` to search Impresso and create a collection.
+
+{/* cell:9 cell_type:code */}
+```python
+from impresso import connect
+
+client = connect()
+```
+
+{/* cell:10 cell_type:markdown */}
+### A few key concepts
+
+**Content item and its ID.** A content item can be a newspaper article, an advertisement or a radio programme. Read the unique ID `indeplux-1909-04-10-a-i0042` like an address. It gives the newspaper (*L’Indépendance luxembourgeoise*), date (10 April 1909), edition (a) and item number (42).
+
+**Facet.** A facet summarises search results by category, for example the number of matches per year or newspaper. You may recognise facets from the filters in the Impresso Web App.
+
+**Collection.** A collection is a personal folder of content items in Impresso. Collections are private by default.
+
+{/* cell:11 cell_type:markdown */}
+## Understanding stratified sampling
+
+{/* cell:12 cell_type:markdown */}
+### Step 1: In which years does our term appear?
+
+We search for “United Press International”. The **year facet** counts matches per year and returns up to 200 years on this page.
+
+{/* cell:13 cell_type:code */}
+```python
+search_term = "United Press International"
+
+# Ask the API: "In which years does this phrase appear, and how often?"
+year_facet = client.search.facet("year", term=search_term, limit=200)
+year_facet
+```
+
+{/* cell:14 cell_type:markdown */}
+*Your own query.* After the walkthrough, replace the text in quotes in `search_term` and rerun the search cell above.
+
+In `.raw["data"]`, each year has a record called a **bucket**. Its `value` is the year and its `count` is the number of matches.
+
+{/* cell:15 cell_type:code */}
+```python
+# Get the list of buckets (one bucket per year)
+year_buckets = year_facet.raw["data"]
+
+# Sort the buckets by year (oldest first)
+year_buckets = sorted(year_buckets, key=lambda bucket: bucket["value"])
+
+if not year_buckets:
+    raise ValueError("No matches. Try another search term before continuing.")
+print(f"Years on this page: {len(year_buckets)}")
+print("The first five years are:")
+for bucket in year_buckets[:5]:
+    print(f"  {bucket['value']}: {bucket['count']}")
+```
+
+{/* cell:16 cell_type:markdown */}
+Did you spot a match before 1958? In the [Impresso Web App](https://impresso-project.ch/app/), search for “United Press International” and filter by that year. Open a result and compare the searchable text with the scan. Can you confirm both the phrase and the printed date?
+
+{/* cell:17 cell_type:markdown */}
+### Step 2: Which newspapers mention the term in a given year?
+
+We narrow the search to 1962. The **newspaper facet** counts matches for each newspaper that year.
+
+{/* cell:18 cell_type:code */}
+```python
+from impresso import DateRange
+
+# Choose the year for our example.
+years = [int(bucket["value"]) for bucket in year_buckets]
+example_year = 1962 if 1962 in years else int(max(year_buckets, key=lambda b: b["count"])["value"])
+
+# Restrict the search to that year: from 1 January to 31 December
+example_range = DateRange(f"{example_year}-01-01", f"{example_year}-12-31")
+
+# Ask the API: "Which newspapers mention the phrase in this year, and how often?"
+newspaper_facet = client.search.facet(
+    "newspaper", term=search_term, date_range=example_range, limit=200
+)
+newspaper_buckets = newspaper_facet.raw["data"]
+
+if not newspaper_buckets:
+    raise ValueError("No newspapers found. Try another year.")
+print(f"Newspapers on this page for {example_year}: {len(newspaper_buckets)}")
+for bucket in newspaper_buckets:
+    print(f"  {bucket['value']}: {bucket['count']}")
+```
+
+{/* cell:19 cell_type:markdown */}
+*Your own query.* If 1962 is missing from the first page in Step 1, the code picks the year with the most matches on that page. To choose a different year, replace the entire `example_year` line with a year from your results (for example, `example_year = 1914`) and rerun the cell.
+
+{/* cell:20 cell_type:markdown */}
+### Step 3: Pick one item at random
+
+Look for **GDL** (*Gazette de Lausanne*) in the list above. How many items could we draw from that newspaper?
+
+We sort the matches by ID and choose a random position. The **offset** tells Impresso how many items to skip. With five matches, an offset of 0 gives us the first and 4 gives us the last. We retrieve the chosen item’s metadata and keep its ID. The article text stays in Impresso.
+
+Run the next cell unchanged to define the draw and choose the newspaper.
+
+{/* cell:21 cell_type:code */}
+```python
+import random
+
+
+def get_item_id(item: dict) -> str | None:
+    """Return the ID of a content item returned by the API.
+
+    Recent versions of the Impresso library store the ID under the key "id",
+    older versions under "uid". This small helper works with both.
+    """
+    return item.get("id") or item.get("uid")
+
+
+def draw_item(client, keyword, newspaper, date_range, count, sampling_pool_size, rng):
+    """Draw one position and retrieve its ID using the same filters as the facet."""
+    pool = count if sampling_pool_size is None else min(count, sampling_pool_size)
+    offset = rng.randrange(pool)
+    result = client.search.find(
+        term=keyword, newspaper_id=newspaper, date_range=date_range,
+        order_by="id", offset=offset, limit=1, with_text_contents=False,
+    )
+    hits = result.raw["data"]
+    if result.total != count or result.offset != offset or len(hits) != 1:
+        raise ValueError(f"Search and facet disagree or position {offset} is unavailable.")
+    item_id = get_item_id(hits[0])
+    if not item_id:
+        raise ValueError("The selected item has no ID.")
+    return item_id
+
+
+paper = next(
+    (b for b in newspaper_buckets if b["value"] == "GDL" and b["count"] > 1),
+    max(newspaper_buckets, key=lambda b: b["count"]),
+)
+print("Newspaper:", paper["value"], "Matches:", paper["count"])
+```
+
+{/* cell:22 cell_type:markdown */}
+Draw one item from all matches in this group. The cell prints its ID.
+
+{/* cell:23 cell_type:code */}
+```python
+example_id = draw_item(
+    client, search_term, paper["value"], example_range, paper["count"],
+    sampling_pool_size=None, rng=random.Random(),
+)
+print("Randomly chosen item:", example_id)
+```
+
+{/* cell:24 cell_type:markdown */}
+Run the draw above twice and compare IDs. A random draw can repeat.
+
+**Try a smaller pool.** Change `sampling_pool_size=None` to `sampling_pool_size=2` in the call above and rerun the cell several times. Which items can still be drawn? Compare the dates in their IDs. Why might this favour earlier issues?
+
+*Your own query.* If GDL has fewer than two matches, the code picks the newspaper with the most matches on this page. Check the printed newspaper code before comparing IDs.
+
+{/* cell:25 cell_type:markdown */}
+## Building your sample
+
+{/* cell:26 cell_type:markdown */}
+### Recording your sample
+
+Suppose you return to your collection months later. Did you limit the sample to five groups, or did some requests fail? A **log** lets you check what happened even after the notebook output has changed.
+
+Run the next cell once, unchanged. It sets up `sampling_log.txt` to record each run’s settings, selected group count, retrieved IDs and any failed draws. **Rerunning this setup overwrites the file.**
+
+{/* cell:27 cell_type:code */}
+```python
+#@title Set up the sampling log
+import logging
+import os
+
+
+def setup_logging(log_filename: str = "sampling_log.txt"):
+    """Set up logging to a user-specified file."""
+    # Create (or retrieve) a logger for this notebook
+    logger = logging.getLogger(__name__)
+    logger.setLevel(logging.DEBUG)
+
+    # Remove any previous settings, so that messages are not printed twice
+    # if you run this cell more than once
+    logger.handlers.clear()
+
+    # Define what each message looks like: date and time - level - text
+    formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+
+    # Handler 1: write ALL messages (including DEBUG) to the log file.
+    # mode="w" means the file is overwritten each time you run this cell.
+    file_handler = logging.FileHandler(log_filename, mode="w", encoding="utf-8")
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(formatter)
+
+    # Handler 2: show INFO messages and above below the code cell
+    console_handler = logging.StreamHandler()
+    console_handler.setLevel(logging.INFO)
+    console_handler.setFormatter(formatter)
+
+    # Connect both handlers to the logger
+    logger.addHandler(file_handler)
+    logger.addHandler(console_handler)
+
+    # Prevent messages from being passed on to Python's default logger (avoids duplicates)
+    logger.propagate = False
+
+    # Tell the user where the log file is saved
+    absolute_log_path = os.path.abspath(log_filename)
+    print(f"Logging configured. Logs will be saved to: {absolute_log_path}")
+    return logger
+
+
+# Set up logging with the default file name
+logger = setup_logging()
+```
+
+{/* cell:28 cell_type:markdown */}
+**Optional.** To keep separate logs, remove the `#` below and choose a new filename for each run. In Colab, download your log via the folder icon before the session ends.
+
+{/* cell:29 cell_type:code */}
+```python
+# logger = setup_logging("my_custom_sampling_log.txt")
+```
+
+{/* cell:30 cell_type:markdown */}
+### Defining the sampling procedure
+
+The sampling function automates the three steps you just tried for UPI. Run the next cell unchanged to define it, then choose your settings below.
+
+1. **Discover** newspaper-year groups across all pages of results, respecting your exact dates.
+2. **Select** groups at random if there are more than your limit. Each group has the same chance, regardless of year.
+3. **Draw** one item from each selected group. A failed request leaves a gap in the sample and a warning in the log.
+
+{/* cell:31 cell_type:code */}
+```python
+#@title Define the sampling functions
+import time
+from datetime import date
+import pandas as pd
+from impresso.client import ImpressoClient
+
+
+def facet_counts(client, facet, keyword, period, delay):
+    """Read successive pages, stopping if the API repeats a bucket."""
+    counts = {}
+    while True:
+        page = client.search.facet(
+            facet, term=keyword, date_range=period, order_by="value",
+            limit=200, offset=len(counts),
+        )
+        time.sleep(delay)
+        buckets = page.raw["data"]
+        if not buckets:
+            if len(counts) < page.total:
+                raise ValueError(f"Incomplete {facet} facet. Try a shorter period.")
+            break
+        for bucket in buckets:
+            value = bucket["value"]
+            if value in counts:
+                raise ValueError(f"Repeated {facet} bucket. Check pagination.")
+            counts[value] = bucket["count"]
+        if len(counts) >= page.total:
+            break
+    return counts
+
+
+def sample_impresso_uids(
+    client: ImpressoClient, keyword: str,
+    start_date: str | None = None, end_date: str | None = None,
+    sampling_pool_size: int | None = None, max_hits: int | None = 500,
+    random_seed: int = 42, delay: float = 1.0,
+) -> tuple[list[str], pd.DataFrame]:
+    """Return sampled IDs and the discovery, selection and retrieval record."""
+    for name, value in [("sampling_pool_size", sampling_pool_size), ("max_hits", max_hits)]:
+        if value is not None and (type(value) is not int or value < 1):
+            raise ValueError(f"{name} must be a positive integer or None.")
+    start = date.fromisoformat(start_date) if start_date else None
+    end = date.fromisoformat(end_date) if end_date else None
+    if start and end and start > end:
+        raise ValueError("The start date must come before or on the end date.")
+    rng = random.Random(random_seed)
+    logger.info(f"{keyword=}, {start=}, {end=}, {sampling_pool_size=}, {max_hits=}, {random_seed=}")
+
+    # 1. Discover groups in a stable order, keeping the exact dates for each year.
+    period = DateRange(start, end) if start or end else None
+    years = facet_counts(client, "year", keyword, period, delay)
+    ranges = {}
+    groups = []
+    for year in sorted(map(int, years)):
+        first = max(date(year, 1, 1), start or date.min)
+        last = min(date(year, 12, 31), end or date.max)
+        ranges[year] = DateRange(first, last)
+        papers = facet_counts(client, "newspaper", keyword, ranges[year], delay)
+        logger.info(f"{year}: discovered {len(papers)} newspapers")
+        for paper, count in sorted(papers.items()):
+            if count > 0:
+                groups.append(dict(year=year, newspaper=paper, matches=count,
+                                   selected=False, article_id=None))
+    if not groups:
+        raise ValueError("No newspaper-year groups found. Check the term and dates.")
+
+    # 2. Draw groups without replacement, then visit them in chronological order.
+    selected = groups
+    if max_hits is not None and max_hits < len(groups):
+        selected = rng.sample(groups, max_hits)
+    for group in selected:
+        group["selected"] = True
+    logger.info(f"Selected {len(selected)} of {len(groups)} groups")
+
+    # 3. Keep failed draws visible instead of substituting a different item.
+    ids = []
+    for group in groups:
+        if not group["selected"]:
+            continue
+        year, paper = group["year"], group["newspaper"]
+        try:
+            item_id = draw_item(client, keyword, paper, ranges[year],
+                                group["matches"], sampling_pool_size, rng)
+        except Exception as error:
+            logger.warning(f"Skipped {paper} in {year}: {error}")
+        else:
+            group["article_id"] = item_id
+            ids.append(item_id)
+            logger.info(f"Retrieved {len(ids)}/{len(selected)}: {item_id}")
+        time.sleep(delay)
+
+    return ids, pd.DataFrame(groups)
+```
+
+{/* cell:32 cell_type:markdown */}
+### Choosing your settings
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `sampling_pool_size` | `None` | Which matches can be drawn within each group |
+| `max_hits` | `500` | Maximum number of groups to select |
+| `random_seed` | `42` | Starting value for the random draw |
+
+Keep the defaults for your first run. All matches in each selected group are eligible.
+
+With the same settings and the same results in the same order, the **random seed** lets you repeat the draw. If Impresso adds new material, the same seed may produce a different sample. Keep the IDs in your log.
+
+{/* cell:33 cell_type:code */}
+```python
+sampling_pool_size = None
+max_hits = 500
+random_seed = 42
+```
+
+{/* cell:34 cell_type:markdown */}
+*Your own query.* Set `max_hits = None` for every discovered group or `max_hits = 5` for up to five groups chosen at random. A pool size of `2` limits each draw to the first two matches in ID order. Change `random_seed` to try another draw.
+
+{/* cell:35 cell_type:markdown */}
+### Drawing the sample
+
+We now draw one item from each selected newspaper-year group mentioning “United Press International” from 1960 through 1964. To limit the load on the shared API, the function pauses for one second between requests. Drawing 500 items takes at least eight minutes.
+
+{/* cell:36 cell_type:code */}
+```python
+start_date = "1960-01-01"
+end_date = "1964-12-31"
+doc_ids, groups = sample_impresso_uids(
+    client, keyword=search_term, start_date=start_date, end_date=end_date,
+    sampling_pool_size=sampling_pool_size, max_hits=max_hits, random_seed=random_seed,
+)
+```
+
+{/* cell:37 cell_type:markdown */}
+Look for `Selected` in the output to see how many groups were chosen. Each `Retrieved` line gives the ID of one item. A `Skipped` warning identifies a group where the draw failed.
+
+*Your own query.* After updating `search_term` in Step 1, set `start_date` and `end_date` above and rerun the sampling cell. Both dates are included, even for part of a year.
+
+{/* cell:38 cell_type:markdown */}
+## Inspecting your sample
+
+{/* cell:39 cell_type:markdown */}
+### Assessing coverage
+
+The **matches** column counts individual items. **Coverage** is the percentage of discovered newspaper-year groups that yielded an item. If **sampled** is lower than **selected**, check the log for failed draws.
+
+{/* cell:40 cell_type:code */}
+```python
+coverage = groups.groupby("year").agg(
+    matches=("matches", "sum"),
+    discovered=("newspaper", "size"),
+    selected=("selected", "sum"),
+    sampled=("article_id", "count"),
+)
+coverage.loc["Total"] = coverage.sum()
+coverage["coverage (%)"] = (100 * coverage["sampled"] / coverage["discovered"]).round(1)
+display(coverage)
+if not doc_ids:
+    raise ValueError("No items retrieved. Check the log before creating a collection.")
+total = coverage.loc["Total"]
+print(f"Items sampled: {int(total['sampled'])} of {int(total['matches'])} matches.")
+print(f"Groups represented: {int(total['sampled'])} of {int(total['discovered'])}.")
+```
+
+{/* cell:41 cell_type:markdown */}
+How could a sample cover every group but include only a fraction of the matches? Why might that help with close reading?
+
+Look at the first five sampled items below. How many matches did each group have?
+
+{/* cell:42 cell_type:code */}
+```python
+sample_df = groups.dropna(subset=["article_id"])
+sample_df.head()
+```
+
+{/* cell:43 cell_type:markdown */}
+Read across a year in the table below. A **1** marks a sampled item. A **0** means we have no item for that newspaper and year. It does not prove the newspaper never mentioned UPI. Only sampled years and newspapers appear here.
+
+{/* cell:44 cell_type:code */}
+```python
+pd.crosstab(sample_df["year"], sample_df["newspaper"])
+```
+
+{/* cell:45 cell_type:markdown */}
+### Comparing different draws
+
+The next cell repeats just the group selection with a limit of five and two different seeds. It uses the groups we already found, so your original sample stays intact. The table shows groups selected in at least one of the two smaller draws.
+
+{/* cell:46 cell_type:code */}
+```python
+comparison_limit = min(5, len(groups))
+choices = groups[["year", "newspaper"]].copy()
+choices["Original"] = groups["selected"]
+
+for seed in (42, 43):
+    chosen = random.Random(seed).sample(list(groups.index), comparison_limit)
+    choices[f"Seed {seed}"] = choices.index.isin(chosen)
+
+print(f"Original: {groups['selected'].sum()} of {len(groups)} groups. Each trial: {comparison_limit} of {len(groups)}.")
+shown = choices[choices["Seed 42"] | choices["Seed 43"]]
+shown.set_index(["year", "newspaper"]).replace({True: "Yes", False: "–"})
+```
+
+{/* cell:47 cell_type:markdown */}
+Which groups appear in both trials? Which disappear when you change the seed? If you found five groups or fewer, why do both trials select the same groups?
+
+{/* cell:48 cell_type:markdown */}
+## Saving your sample
+
+We will save the original sample in a new private collection. To use an existing collection, run the helper cell below, then skip to *Using an existing collection (optional)*.
+
+Run this cell unchanged. It defines the functions for creating a collection and adding items in batches of up to 200.
+
+{/* cell:49 cell_type:code */}
+```python
+#@title Define functions to create and fill a collection
+def create_collection(client: ImpressoClient, name: str, description: str = "") -> dict:
+    """Create a new private collection in Impresso."""
+    logger = logging.getLogger(__name__)
+    collection = client.collections.create(
+        title=name,
+        description=description,
+        access_level="private",
+    )
+    logger.info(f"Collection '{name}' created successfully.")
+    logger.debug(f"Response: {collection.raw}")
+    return collection.raw
+
+
+def add_docids(
+    client: ImpressoClient,
+    collection_id: str,
+    doc_ids: list[str],
+    delay: float = 30,
+) -> None:
+    """Add article IDs to a collection in batches of 200."""
+    collection = client.collections.get(collection_id)
+    logger = logging.getLogger(__name__)
+
+    logger.info(
+        f"Starting to add {len(doc_ids)} documents to collection '{collection_id}'"
+    )
+    logger.debug(f"Collection details: {collection.raw}")
+
+    batch_size = 200
+    # range(0, len(doc_ids), 200) gives 0, 200, 400, ...: the start of each batch
+    for i in range(0, len(doc_ids), batch_size):
+        batch = doc_ids[i : i + batch_size]  # the next (at most) 200 IDs
+        logger.debug(
+            f"Processing batch {i//batch_size + 1}: documents {i+1} to"
+            f" {min(i+batch_size, len(doc_ids))}"
+        )
+
+        try:
+            client.collections.add_items(collection_id, batch)
+            logger.info(
+                f"Successfully added {len(batch)} documents to collection"
+                f" '{collection_id}'"
+            )
+        except Exception as e:
+            logger.error(f"Error adding batch to collection: {e}")
+            raise
+
+        # Wait before the next batch (but not after the last one)
+        if i + batch_size < len(doc_ids):
+            logger.info(f"Sleeping for {delay} seconds before adding the next batch...")
+            time.sleep(delay)
+
+    logger.info(
+        f"Completed adding all {len(doc_ids)} documents to collection '{collection_id}'"
+    )
+
+
+def create_collection_with_docs(
+    client: ImpressoClient,
+    name: str,
+    doc_ids: list[str],
+    description: str = "",
+    delay: float = 4,
+) -> str:
+    """Create a new collection and populate it with document IDs."""
+    logger = logging.getLogger(__name__)
+    try:
+        logger.info(
+            f"Starting to create collection '{name}' with {len(doc_ids)} documents"
+        )
+        logger.debug(f"Collection description: {description}")
+
+        # 1. Create the empty collection and get its ID
+        collection = create_collection(client, name, description or "")
+        collection_id = collection.get("id") or collection.get("uid")
+        if not collection_id:
+            raise ValueError("Collection ID not found in the response.")
+
+        logger.info(f"Collection '{name}' created with ID: {collection_id}")
+
+        # 2. Wait a moment, then add the articles
+        time.sleep(delay)
+        add_docids(client, collection_id, doc_ids, delay)
+        logger.info(
+            f"Successfully added {len(doc_ids)} documents to collection '{name}'"
+        )
+
+        return collection_id
+    except Exception as e:
+        logger.error(f"Failed to create collection with docs: {e}")
+        raise
+```
+
+{/* cell:50 cell_type:markdown */}
+### Creating a collection
+
+The next cell builds a name and description from your settings.
+
+{/* cell:51 cell_type:code */}
+```python
+collection_name = f"{search_term} - Sampling {start_date} to {end_date}"
+collection_description = (
+    f"One random item per successfully sampled newspaper-year group for '{search_term}', "
+    f"{start_date} to {end_date}. Sampled {len(doc_ids)} of {len(groups)} discovered groups. "
+    f"Pool size: {sampling_pool_size} (None means all), group limit: {max_hits}, seed: {random_seed}."
+)
+```
+
+{/* cell:52 cell_type:markdown */}
+If you repeat the experiment, give the collection a distinct name in the cell above and rerun it.
+
+Run this cell **once** to create and fill the collection. Keep the printed collection ID.
+
+{/* cell:53 cell_type:code */}
+```python
+if not doc_ids:
+    raise ValueError("Cannot create a collection without sampled items.")
+collection_id = create_collection_with_docs(
+    client,
+    collection_name,
+    doc_ids,
+    collection_description,
+)
+print("Collection ID:", collection_id)
+```
+
+{/* cell:54 cell_type:markdown */}
+### Checking the collection
+
+Let's look at the collection we just created. The output shows its details, including the number of items it contains. It also includes a link to the collection in the Impresso Web App, where you can read the articles and explore them with facets and filters.
+
+Remember that adding articles may take a few minutes. If the number of items is lower than expected, wait a little and run the cell again.
+
+{/* cell:55 cell_type:code */}
+```python
+collection_info = client.collections.get(collection_id)
+collection_info
+```
+
+{/* cell:56 cell_type:markdown */}
+**Checking the item IDs**
+
+Two lists can have the same length and still contain different items. Run the next cell unchanged to define a function that compares the IDs and lists any missing items.
+
+{/* cell:57 cell_type:code */}
+```python
+#@title Define the function to check collection IDs
+def compare_collection_content(
+    client: ImpressoClient,
+    collection_id: str,
+    local_doc_ids: list[str],
+    page_size: int = 1000,
+) -> dict[str, list[str]]:
+    """Compare local document IDs with the actual content of a collection."""
+    logger = logging.getLogger(__name__)
+
+    logger.info(f"Comparing local document list with collection '{collection_id}'")
+    logger.debug(f"Local document count: {len(local_doc_ids)}")
+
+    try:
+        # 1. Retrieve all IDs stored in the collection, one page at a time
+        stored_doc_ids = []
+        offset = 0
+        while True:
+            page = client.collections.items(
+                collection_id, limit=page_size, offset=offset
+            )
+            items = page.raw.get("data", [])
+            stored_doc_ids.extend(get_item_id(item) for item in items if get_item_id(item))
+            offset += len(items)
+            # Stop when the page is empty or we have retrieved everything
+            if not items or offset >= page.total:
+                break
+
+        logger.info(f"Retrieved {len(stored_doc_ids)} documents from collection")
+        logger.debug(f"First 10 stored document IDs: {stored_doc_ids[:10]}")
+
+        # 2. Convert both lists to sets and compare them
+        local_set = set(local_doc_ids)
+        stored_set = set(stored_doc_ids)
+
+        stored_docids = list(local_set.intersection(stored_set))  # in both
+        missing_docids = list(local_set.difference(stored_set))  # only in our list
+
+        logger.info("Comparison results:")
+        logger.info(f"  - Documents successfully stored: {len(stored_docids)}")
+        logger.info(f"  - Documents missing from collection: {len(missing_docids)}")
+
+        if missing_docids:
+            logger.warning(f"Missing document IDs (first 10): {missing_docids[:10]}")
+        else:
+            logger.info("All local documents are present in the collection!")
+
+        # 3. Return both lists
+        return {"stored_docids": stored_docids, "missing_docids": missing_docids}
+
+    except Exception as e:
+        logger.error(f"Failed to compare collection content: {e}")
+        raise
+```
+
+{/* cell:58 cell_type:markdown */}
+After Impresso has finished processing the upload, run the comparison. It retries missing items. If it reports any, wait a few minutes and check again.
+
+{/* cell:59 cell_type:code */}
+```python
+comparison = compare_collection_content(client, collection_id, doc_ids)
+print(f"Successfully stored: {len(comparison['stored_docids'])} documents")
+print(f"Missing from collection: {len(comparison['missing_docids'])} documents")
+
+# If there are missing documents, add them again
+if comparison["missing_docids"]:
+    add_docids(client, collection_id, comparison["missing_docids"])
+```
+
+{/* cell:60 cell_type:markdown */}
+### Using an existing collection (optional)
+
+Find the ID of the collection you want to use.
+
+1. Go to [your Impresso collection overview](https://impresso-project.ch/app/collections);
+2. Open the collection you want to add articles to;
+3. Look at the address (URL) in your browser. The collection ID is everything after `https://impresso-project.ch/app/collections/`.
+
+Then paste the ID in the cell below, remove the `#` signs and run it.
+
+{/* cell:61 cell_type:code */}
+```python
+# existing_collection_id = "paste-your-collection-id-here"
+# add_docids(client, existing_collection_id, doc_ids)
+```
+
+{/* cell:62 cell_type:markdown */}
+## Conclusion
+
+How did different newspapers mention UPI? Open two items from different newspapers and check the scans. For each, quote the words that credit UPI as a source or discuss the agency in the story. If the phrase appears only in the searchable text, how would that affect your interpretation?
+
+For your methods section, record the search term, dates, group limit, pool size, seed and coverage. Keep the log with the sampled IDs. Remember that one item from each selected group gives more weight to items from groups with few matches.
+
+{/* cell:63 cell_type:markdown */}
+### Next steps
+
+You can now read and analyse the sampled articles in your collection. For example, you can explore:
+
+- the [Inspecting my collection](https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/inspecting_my_collection.ipynb) notebook, which shows how to explore the content of a collection with the Impresso Python library;
+- the [Create an Impresso collection from a CSV file](https://github.com/impresso/impresso-datalab-notebooks/blob/main/explore-vis/create_impresso_collection_from_csv.ipynb) notebook, if you have a list of article IDs from another source;
+- your collection in the [Impresso Web App](https://impresso-project.ch/app/collections), where you can filter and visualise it interactively.
+
+{/* cell:64 cell_type:markdown */}
+---
+## Project and License info
+
+### Notebook credits [![CreditLogo.png](data:image/png;base64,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)](https://credit.niso.org/)
+**Writing - Original draft:** Simon Clematide. **Conceptualization:** Simon Clematide. **Software:** Roman Kalyakin. **Writing - Review & Editing**: Caio Mello. **Validation:** Áine Poland. **Datalab editorial board:** Caio Mello (Managing), Pauline Conti, Marten Düring, Martin Grandjean, Cao Vy. **Data curation & Formal analysis:** Maud Ehrmann, Pauline Conti, Simon Clematide, Adrien Journé. **Funding acquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
+
+
+<a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+  <img src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by.png"  width="100" alt="Open In Colab"/>
+</a> 
+
+This notebook is published under [CC BY 4.0 License](https://creativecommons.org/licenses/by/4.0/)
+
+For feedback on this notebook, please send an email to info@impresso-project.ch
+
+### Impresso project
+
+[Impresso - Media Monitoring of the Past](https://impresso-project.ch) is an interdisciplinary research project that aims to develop and consolidate tools for processing and exploring large collections of media archives across modalities, time, languages and national borders. The first project (2017-2021) was funded by the Swiss National Science Foundation under grant No. [CRSII5_173719](http://p3.snf.ch/project-173719) and the second project (2023-2027) by the SNSF under grant No. [CRSII5_213585](https://data.snf.ch/grants/grant/213585) and the Luxembourg National Research Fund under grant No. 17498891.
+
+
+
+### License
+
+All Impresso code is published open source under the [GNU Affero General Public License](https://github.com/impresso/impresso-pyindexation/blob/master/LICENSE) v3 or later.
+
+
+---
+
+<p align="center">
+  <img src="https://github.com/impresso/impresso.github.io/blob/master/assets/images/3x1--Yellow-Impresso-Black-on-White--transparent.png?raw=true" width="350" alt="Impresso Project Logo"/>
+</p>
+
