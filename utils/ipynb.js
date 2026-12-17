@@ -26,10 +26,11 @@ export const extractMdFromIpynbCells = (
         const regex = /<br\s*\/?>/gi
         // or remove </br> tags
         // const regex = /<\/br>/gi
-        const transformedSource = escapeMarkdownBraces(source)
-          .replace(regex, "\n")
-          .replace(/<\/br\s*>/gi, "\n")
-          .replace(/<!--[\s\S]*?-->/g, "") // remove html comments
+        const transformedSource = removeHtmlComments(
+          escapeMarkdownBraces(source)
+            .replace(regex, "\n")
+            .replace(/<\/br\s*>/gi, "\n"),
+        )
           .replace(/<--/g, "&lt;--") // keep text arrows valid in MDX
         return `{/* cell:${i} cell_type:${cell.cell_type} */}\n${transformedSource}\n`
       }
@@ -59,6 +60,16 @@ export const extractMdFromIpynbCells = (
     content,
     links,
   }
+}
+
+function removeHtmlComments(source) {
+  let result = source
+  let previous
+  do {
+    previous = result
+    result = result.replace(/<!--[\s\S]*?-->/g, "")
+  } while (result !== previous)
+  return result.replaceAll("<!--", "&lt;!--")
 }
 
 function escapeMarkdownBraces(source) {

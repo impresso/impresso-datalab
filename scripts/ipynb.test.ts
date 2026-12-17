@@ -48,6 +48,20 @@ describe("extractMdFromIpynbCells", () => {
     expect(content).toContain('print("<--")')
   })
 
+  it("removes nested comments and escapes incomplete comment openers", () => {
+    const { content } = extractMdFromIpynbCells({}, [
+      {
+        cell_type: "markdown",
+        source:
+          "Before <!-- ordinary --> middle <!<!-- inner -->-->hidden--> after <!<!-- inner -->--<tag>",
+      },
+      { cell_type: "code", source: 'print("<!-- untouched -->")' },
+    ])
+
+    expect(content).toContain("Before  middle  after &lt;!--<tag>")
+    expect(content).toContain('print("<!-- untouched -->")')
+  })
+
   it("escapes literal markdown braces without changing code or HTML", () => {
     const source = [
       '> Failed: 409 {“status”:409}',
