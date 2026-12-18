@@ -1,11 +1,11 @@
 ---
-githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/workshop_resources/ws4-embeddings/explore_multimodal-embeddings.ipynb
+githubUrl: https://github.com/impresso/impresso-datalab-notebooks/blob/main/embeddings/explore_multimodal-embeddings.ipynb
 authors:
   - impresso-team
-title: "Exploring Historical Images: Text-to-Image and Image-to-Image Search
+title: "Exploring historical images: text-to-image and image-to-image search
   with Impresso"
-sha: d07cda8b675f3609d4e67a557437a9a7e23dc430
-date: 2026-10-23T16:50:40Z
+sha: 3249a56d5ab4ff6f7a9e0f1886c22d3dd793ad78
+date: 2026-12-16T11:02:34Z
 links:
   - href: https://github.com/impresso/impresso-datalab-notebooks/blob/main/reporting-problems.md
     label: report a problem
@@ -15,8 +15,6 @@ links:
     label: Impresso Hugging Face
   - href: https://commons.wikimedia.org/wiki/Category:People_listening_to_radios
     label: image
-  - href: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAARCAYAAAGnXcxvAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAhGVYSWZNTQAqAAAACAAFARIAAwAAAAEAAQAAARoABQAAAAEAAABKARsABQAAAAEAAABSASgAAwAAAAEAAgAAh2kABAAAAAEAAABaAAAAAAAAAJYAAAABAAAAlgAAAAEAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAEqADAAQAAAABAAAAEQAAAACvX75vAAAACXBIWXMAABcSAAAXEgFnn9JSAAABWWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczp0aWZmPSJodHRwOi8vbnMuYWRvYmUuY29tL3RpZmYvMS4wLyI+CiAgICAgICAgIDx0aWZmOk9yaWVudGF0aW9uPjE8L3RpZmY6T3JpZW50YXRpb24+CiAgICAgIDwvcmRmOkRlc2NyaXB0aW9uPgogICA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgoZXuEHAAAD/UlEQVQ4ES1UW2hcVRRd+9w7907mkUfTmEczkzRpraH1gUWaZBKJ0BY/FKsSwS9BClbxv1V/RlAC/vghghShBVuVRo2GQv1Qa0xSalAi2sxMJNF2Yt7oJDOZmZs795zjvtMe5s7A2Xevvddaew/A51asz00CAun2Xp2bmNbpfb3aDyDFF/4vzR0eilBeHqc/AB15423/Ztii/NpzNNs5VB/c2M55pVn/VQTa+/4yy54t7JIDo/4otGQMIrMaTccSF1Oxfobhs9B8TN9CRKcfOa7nYJTE7vomJHZgn+yHB1lD89xJZXkNxN1RR3MFSe4zHU+Mp2N9Sz4EXcGw8XB87eWoVudz0iuR1DWwREW7SghDmD0rN8l8MLZ808vmHzW/GkH4l99C0aEEcqNfWw3Dp1C4MYM7l20tfDgGrH6s2D7kv59AeKAPheuTKCTPAU4FxFREpiPxmi3VBw50hTMC0FpxnhcSptWZnSZ+KSkISZWJJ15Q0EmtdZdB9Ilh1b1+YOGayzU0P8BiPKEdx63AMkBSmVpQuVEbof8s48We2y2jlIn1b6qGYNT7/QfbbD0GtfozVzrAqQsIdw+iGGyxhRUQe6k2ZLeOXUXo9NPY+9kXCAwPou2naRQX16XIr3wjdknr1pG3sPrsUzD21MOsjaI8egGluQzEQ+1Ca/m4sDXR6tl30Hb1W0ABW+PXfEGgHRdwpSISk35PORUyI2p+xiTrAVBzEDANYKkIq6UGOlgfrLL7Jz6g87Li0zUZmB1EJQwRKJJ4qSfbetlXnNqzUxyyXtFCbPiVBInxC0snjZ7s1CXCqPQVJ0aozuGf+xMnlNQjURJHLYYrKYmy3yhHQ1ygRhhwtEYResqDOHckOznt5zPw3a9UbPBUrcBYcdeFrLOLVBcKUZG1KTHBxrBPEnqjAIraYEmVIpRtpxKmnIPdgHii5/bUjyIV7z/boPVYPkiOXFuGml8MW48dIXGwHervAsyDcYhYE+TaDPNrhOhuE2a8OaS62+BsO049ieupjsHTlGrvK4uoFaykJ9D0+ZeAlNj6+FPI67PYc+k9qJ0deP/mUJvoxZ2hATSdvwir+T6sP3MG4lCnNssV8jRWqqNbFcjnabAVzFjOZlmWErTrIti1H7WD/dh4/yNeJLZ2hxXie40se8M390QiXs8360Dvbtlw9cKyhUgDrOd57rYKkL8uAGELen4TxtAhqMwKELHuJvNuKEFuA5nWNvSZquKZ+MBwHdGVnOcqTpREFIDkhVBczn/YKVj8v1B0QbwB7L2LXc+KGgF2FSfuz059V7X/nn060znwJAN8WEeii31Cmfeu4oPwCfCQ1JBRpVfQas5D4NXDSxOTHK2Oz/88172PBBmtMAAAAABJRU5ErkJggg==
-    label: "![CreditLogo.png"
   - href: https://creativecommons.org/licenses/by/4.0/
     label: CC BY 4.0 License
   - href: https://impresso-project.ch
@@ -27,12 +25,12 @@ links:
     label: CRSII5_213585
   - href: https://github.com/impresso/impresso-pyindexation/blob/master/LICENSE
     label: GNU Affero General Public License
-googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/workshop_resources/ws4-embeddings/explore_multimodal-embeddings.ipynb
+googleColabUrl: https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/embeddings/explore_multimodal-embeddings.ipynb
 ---
 
 {/* cell:0 cell_type:markdown */}
 
-<a target="_blank" href="https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/workshop_resources/ws4-embeddings/explore_multimodal-embeddings.ipynb">
+<a target="_blank" href="https://colab.research.google.com/github/impresso/impresso-datalab-notebooks/blob/main/embeddings/explore_multimodal-embeddings.ipynb">
   <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
 </a>
 
@@ -42,17 +40,20 @@ If something doesn't work, you can [report a problem](https://github.com/impress
 
 This notebook demonstrates how to explore historical image collections using Impresso’s text-to-image and image-only embeddings, from keyword search to visual similarity retrieval.
 
-In the **first section**, we begin with Open-CLIP to perform text-to-image search. We start by choosing a small set of keywords and using them to retrieve relevant images. Next, we expand the keywords into longer textual descriptions and repeat the process, allowing us to observe how richer language produces more nuanced and precise results.
+In the **first section**, we begin with Open-CLIP to perform text-to-image search. We start by choosing a small set of keywords and using them to retrieve relevant images. Next, we expand the keywords into longer textual descriptions and repeat the process, allowing us to observe how richer language produces more nuanced and precise results. Finally, we compare Open-CLIP with a second text-to-image model, SigLIP 2.
 
 In the **second section**, we work with DINOv2 image-only embeddings to identify visual similarities within the collection. Given a single reference image, we search for visually related items and interpret what features the model captures.
+
+In the **third section**, we refine these searches with filters on image type, communication goal and publication date.
 
 We will explore **how radio is represented both in images, and in the programs**. This will allow us to explore the image and textual elements using both types of embeddings.
 
 ## What you will learn
 
-- Perform keyword-based image retrieval using image captions and Open-CLIP, and convert a text query into an embedding for text-to-image similarity search;
-- Use DINOv2 to search for visual similarities directly from a reference image;
-- Compare how multimodal embeddings and visual-only embeddings support different research strategies.
+- Search images by keyword through their captions, and by meaning with **Open-CLIP** and **SigLIP 2**, turning a text query into an embedding;
+- Find visually similar images with **DINOv2**, starting from an Impresso image or from an image found online;
+- Refine your searches with **filters** on image type, communication goal and publication date;
+- Compare how multimodal and visual-only embeddings support different research strategies.
 
 ## Useful resources
 
@@ -60,7 +61,7 @@ We will explore **how radio is represented both in images, and in the programs**
 - [Impresso Hugging Face](https://huggingface.co/impresso-project)
 
 {/* cell:1 cell_type:markdown */}
-## Prerequisites
+# Prerequisites
 
 Run the following cells to install the required package and to connect to the Impresso API:
 
@@ -69,29 +70,43 @@ Run the following cells to install the required package and to connect to the Im
 {/* cell:2 cell_type:code */}
 ```python
 # Impresso Python package with embeddings search feature
-%pip install impresso
+%pip install --upgrade impresso
+
+# Other library used in the notebook
+import pandas as pd
 ```
 
 {/* cell:3 cell_type:code */}
 ```python
-
-# Connecting to Impresso API
+# Connecting to the Impresso API
 from impresso import connect, OR, AND, DateRange
 client = connect()
 ```
 
 {/* cell:4 cell_type:markdown */}
-> In this notebook, we will often move back and forth between the notebook and the Impresso App, so a small function for constructing links is useful. Due to copyright restrictions, images might not be fully displayed here but you can access them via the Impresso Web App.
+> In this notebook, we will often move back and forth between the notebook and the Impresso App, so a small function for constructing links is useful. Due to copyright restrictions, images might not be fully displayed here but you can access them via the Impresso Web App. If you are not allowed to see an image preview, the results show a link to the image in the Impresso web app instead.
 
 {/* cell:5 cell_type:code */}
 ```python
-# Function to generate webapp URLs for images
+# Impresso web app
+WEBAPP_URL = "https://impresso-project.ch/app"
 
+# Function to generate web app URLs for images (issue_mode=False) or for the article containing them (issue_mode=True)
 def img_webapp_url(uid, issue_mode=True):
-  mode = "issue" if issue_mode else "search/images"
-  pre, suf = uid.split('-a-')
-  suffix = f"{pre}-a/view?articleId={suf}" if issue_mode else uid
-  return f'https://impresso-project.ch/app/{mode}/{suffix}'
+  if not issue_mode:
+    return f"{WEBAPP_URL}/search/images/{uid}"
+  issue_id, item_id = uid.split("-a-")
+  return f"{WEBAPP_URL}/issue/{issue_id}-a/view?articleId={item_id}"
+
+# Function to request a smaller image preview (some IIIF servers refuse the "max" size)
+def small_preview(url, width=400):
+  return url.replace("/max/0/", f"/{width},/0/")
+
+# Function to get a preview of an image when your account allows it, or its page in the Impresso web app if not
+def image_url(uid, r):
+  if "not-allowed" in r.previewUrl:
+    return img_webapp_url(uid, issue_mode=False)
+  return small_preview(r.previewUrl)
 ```
 
 {/* cell:6 cell_type:markdown */}
@@ -99,271 +114,232 @@ def img_webapp_url(uid, issue_mode=True):
 
 First, we examine how the system retrieves images from simple keywords or short phrases, providing an initial sense of the most similar results.
 
+{/* cell:7 cell_type:markdown */}
 ## 1. Keyword search on image captions
 
-{/* cell:7 cell_type:code */}
+{/* cell:8 cell_type:code */}
 ```python
 kw_radio = 'radio'
 
-result = client.images.find(term=kw_radio)
-result
+caption_results = client.images.find(term=kw_radio)
+caption_results
 ```
 
-{/* cell:8 cell_type:markdown */}
+{/* cell:9 cell_type:markdown */}
 ## 2. Text-to-image similarity search with Open-CLIP
 
 Next, we embed the same keyword with Open-CLIP and use this embedding to search through the Open-CLIP image embeddings, enabling text-to-image similarity retrieval.
 
-{/* cell:9 cell_type:code */}
+{/* cell:10 cell_type:code */}
 ```python
 kw_embedding = client.tools.embed_text(text=kw_radio, target='multimodal')
 kw_embedding
 ```
 
-{/* cell:10 cell_type:markdown */}
+{/* cell:11 cell_type:markdown */}
 > Having inspected the generated embedding, one might wonder what these weird characters and numbers mean: ```openclip-768:1zuRvAvlzLvJJxw9tRKdO5yyaryrbIK9wuLOvDO12bz...```
-The reason why this embedding does not look like a vector of numbers is rather simple: **It's encoded in a data-efficient format**.
+The reason why this embedding does not look like a vector of numbers is rather simple: **it's encoded in a data-efficient format**.
 
-{/* cell:11 cell_type:code */}
+{/* cell:12 cell_type:code */}
 ```python
 # Searching images similar to the keyword embeddings
 results = client.images.find(
   embedding=kw_embedding,
-  limit=6
+  limit=5
 )
 results
 ```
 
-{/* cell:12 cell_type:code */}
+{/* cell:13 cell_type:code */}
 ```python
 results.df[['issueId', 'imageTypes.visualContentType']]
 ```
 
-{/* cell:13 cell_type:code */}
+{/* cell:14 cell_type:code */}
 ```python
-import numpy as np
-import pandas as pd
-
-# Print the URLs for the first 5 images
-for uid, r in results.df.head(5).iterrows():
-  print(f"Result {uid} - link to image CI {r.previewUrl} - type {r['imageTypes.visualContentType']}")
+# Print the URLs of the results
+for uid, r in results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
   if pd.notna(r.get('contentItemId')):
     print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
 ```
 
-{/* cell:14 cell_type:markdown */}
+{/* cell:15 cell_type:markdown */}
 > The extracted images either feature illustrations of radios (physical radio sets) or illustrated headers of radio sections.
-We can try to filter by image type, such as `Object`, `Non-Figurative Visual Content` and `Ornament or Illustrated Title`.
 
-
-{/* cell:15 cell_type:code */}
-```python
-# Filter results based on the image content type "Object"
-object_results = client.images.find(
-  content_type="Object",
-  embedding=kw_embedding,
-  limit=5
-)
-
-# Print the URLs for the first 5 images
-print(f"Results for images of type Object")
-for uid, r in object_results.df.head(5).iterrows():
-  print(f"Result {uid} - link to image CI {img_webapp_url(uid, issue_mode=False)}")
-  if pd.notna(r.get('contentItemId')):
-    print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
-```
 
 {/* cell:16 cell_type:markdown */}
-> If you have opened all the links, you will notice that most of the elements from the previous search appear again, with the exception of the image `EXP-1960-03-31-a-i0096`. In addition, the images `EXP-2009-01-06-a-i0096` and `IMP-2009-01-06-a-i0080` were reused about a year later by the editors in `IMP-2010-02-02-a-i0120`.
+## 3. Complex search queries with embeddings
+
+Next, we refine our search by embedding a more **descriptive query** that targets the radio program section of a newspaper.
 
 {/* cell:17 cell_type:code */}
 ```python
-# Filter results based on the image content type "Non-Figurative Visual Content" OR "Ornament or Illustrated Title"
-non_fig_results = client.images.find(
-  content_type=OR("Non-Figurative Visual Content", "Ornament or Illustrated Title"),
-  embedding=kw_embedding,
+program_query = "Weekly radio program"
+
+# Embed the query with the Open-CLIP model and search for similar images
+pgm_embedding = client.tools.embed_text(text=program_query, target='multimodal')
+pgm_results = client.images.find(
+  embedding=pgm_embedding,
   limit=5
 )
-non_fig_results_df = non_fig_results.df
 
-# Print the URLs for the first 5 images
-print("Results for images of type Non-Figurative Visual Content or Ornament or Illustrated Title")
-for uid, r in non_fig_results_df.iterrows():
-  print(f"Result {uid} - link to image CI {img_webapp_url(uid, issue_mode=False)}")
+# Print the URLs of the results
+for uid, r in pgm_results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
   if pd.notna(r.get('contentItemId')):
     print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
 ```
 
 {/* cell:18 cell_type:markdown */}
-> There are far fewer results of this type, as they are generally rarer in the data. However, in both cases the model identifies the radio section logo, likely because it also contains text.
-
-{/* cell:19 cell_type:markdown */}
-## 3. Complex search queries with embeddings
-
-Next, we refine our search by embedding a more **descriptive query** that targets the radio program section of a newspaper.
-
-{/* cell:20 cell_type:code */}
-```python
-program_query = "Weekly radio program"
-
-# Embed program_query prompt using Open-CLIP model
-pgm_embedding = client.tools.embed_text(text=program_query, target='multimodal')
-pgm_embedding
-
-
-# Print the URLs for images similar to the query embeddings
-pgm_results = client.images.find(
-  embedding=pgm_embedding,
-  limit=6
-)
-
-for uid, r in pgm_results.df.head(5).iterrows():
-  print(f"Result {uid} - link to image CI {img_webapp_url(uid, issue_mode=False)} - type {r['imageTypes.visualContentType']}")
-  if pd.notna(r.get('contentItemId')):
-    print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
-```
-
-{/* cell:21 cell_type:markdown */}
 > We have successfully retrieved the illustrated section titles!
-This query captures many of the radio program pages from L’Impartial in the late 1930s and early 1940s.
+This query captures many of the radio program pages from *L’Intransigeant* (1948) and *L’Action française* (1937). Since **CLIP is multilingual**, we can try the same search using a query in French.
 
-> Since **CLIP is multilingual**, we can try the same search using a query in French.
-
-{/* cell:22 cell_type:code */}
+{/* cell:19 cell_type:code */}
 ```python
 program_query_fr = "Programme Radio de la semaine"
 
-# Embed program_query_fr prompt using Open-CLIP model
+# Embed the query with the Open-CLIP model and search for similar images
 pgm_fr_embedding = client.tools.embed_text(text=program_query_fr, target='multimodal')
-pgm_fr_embedding
-
-
-# Print the URLs for images similar to the query embeddings
 pgm_fr_results = client.images.find(
   embedding=pgm_fr_embedding,
-  limit=6
+  limit=5
 )
 
-for uid, r in pgm_fr_results.df.head(5).iterrows():
-  print(f"Result {uid} - link to image CI {img_webapp_url(uid, issue_mode=False)} - type {r['imageTypes.visualContentType']}")
+# Print the URLs of the results
+for uid, r in pgm_fr_results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
   if pd.notna(r.get('contentItemId')):
     print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
 ```
 
-{/* cell:23 cell_type:markdown */}
-> We obtain very similar results: most of them are program pages, but this time they are more recent and often list TV programs (note that the Swiss national radio and TV share the same name).
-Now let’s see if we can go further and **retrieve actual images of radio stations**, ideally with people listening to the radio.
+{/* cell:20 cell_type:markdown */}
+> The French query returns quite different results: **mostly radio program pages from L’Impartial in 1980–1981, which often also list TV programs** (note that the Swiss national radio and TV share the same name).
+Now let’s see if we can go further and retrieve actual images of radio sets, ideally with people listening to the radio.
 
-
-{/* cell:24 cell_type:code */}
+{/* cell:21 cell_type:code */}
 ```python
 radio_query_fr = "Personnes écoutant la radio à côté du poste de radio."
 
-# Embed radio_query_fr prompt using Open-CLIP model
+# Embed the query with the Open-CLIP model and search for similar images
 radio_fr_embedding = client.tools.embed_text(text=radio_query_fr, target='multimodal')
-radio_fr_embedding
-
-
-# Print the URLs for images similar to the query embeddings
 radio_fr_results = client.images.find(
   embedding=radio_fr_embedding,
-  limit=6
+  limit=5
 )
 
-for uid, r in radio_fr_results.df.head(5).iterrows():
-
-  print(f"Result {uid} - link to image CI {r.previewUrl} - type {r['imageTypes.visualContentType']}")
+# Print the URLs of the results
+for uid, r in radio_fr_results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
   if pd.notna(r.get('contentItemId')):
     print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
 ```
 
-{/* cell:25 cell_type:markdown */}
-> We retrieve more images of actual radio stations, often with people present. It can be useful to compare this with a similar sentence in English, or to refine the query to explicitly require a human figure in the scene.
+{/* cell:22 cell_type:markdown */}
+> This time, we mostly retrieve advertisements for radio sets from French newspapers of the 1930s–1950s, but no people. Let’s compare with a similar sentence in English, or refine the query to explicitly require a human figure in the scene.
 
-{/* cell:26 cell_type:code */}
+{/* cell:23 cell_type:code */}
 ```python
 radio_query_en = "People listening to a radio monitor."
 
-# Embed radio_query_en prompt using Open-CLIP model
+# Embed the query with the Open-CLIP model and search for similar images
 radio_en_embedding = client.tools.embed_text(text=radio_query_en, target='multimodal')
-radio_en_embedding
-
-
-# Print the URLs for images similar to the query embeddings
 radio_en_results = client.images.find(
   embedding=radio_en_embedding,
-  limit=6
+  limit=5
 )
 
-for uid, r in radio_en_results.df.head(5).iterrows():
-
-  print(f"Result {uid} - link to image CI {r.previewUrl} - type {r['imageTypes.visualContentType']}")
+# Print the URLs of the results
+for uid, r in radio_en_results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
   if pd.notna(r.get('contentItemId')):
+    print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+```
+
+{/* cell:24 cell_type:markdown */}
+> Using an english query seems to have done the trick: as you can see, most images are of the type Human Representation!
+**Don't hesitate to explore further with different queries, simpler or more complex ones, varying languages and using the filters presented at the end of this notebook** to specify more precisely what's of interest!
+
+{/* cell:25 cell_type:markdown */}
+## 4. Comparing Open-CLIP with SigLIP 2
+
+Impresso offers a second text-to-image model, **SigLIP 2** (`siglip2-768`). Like Open-CLIP, it embeds texts and images in the same space, but it was trained differently, so it may return other images for the same query. Let's compare the two models with a descriptive query in French, *feuilles de tabac* (tobacco leaves). We keep only images published up to 1950, which are more often in the public domain, so that their previews can be displayed:
+
+{/* cell:26 cell_type:code */}
+```python
+tabac_query = "feuilles de tabac"
+
+# Run the same search with both text-to-image models
+for model in ["openclip-768", "siglip2-768"]:
+  tabac_embedding = client.tools.embed_text(text=tabac_query, target="multimodal", model=model)
+  tabac_results = client.images.find(embedding=tabac_embedding, date_range=DateRange("1800-01-01","1950-12-31"), limit=7)
+  print(f"\nmodel: {model}")
+  for uid, r in tabac_results.df.iterrows():
+    print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
+    if pd.notna(r.get('contentItemId')):
       print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
 ```
 
 {/* cell:27 cell_type:markdown */}
-> Using an english query seems to have done the trick: as you can see, most images are of the type Human Representation!
-**Don't hesitate to explore further with different queries, simpler or more complex ones, varying languages and using the help of the image type filter** to specify more precisely what's of interest!
+> The two models behave very differently. Open-CLIP mostly returns advertisements made of stylised text, as if it were "reading" the word *tabac* printed in the image, while SigLIP 2 returns actual pictures, closer to what the query describes, even one of a vine. SigLIP 2's results are also more consistent. At least four of them are very similar images. Finally, the two models draw on different collections. Open-CLIP returns French newspapers from the BnF, while SigLIP 2 mostly returns Swiss newspapers.
 
 {/* cell:28 cell_type:markdown */}
-# Image-only embeddings with DINOv2
-Let's dive deeper into **image-to-image embeddings**, and search for images similar to one that is of particular interest to us.
-
-## 1. Searching for similar images from an Impresso image
-Suppose we are interested in studying the **spread of new technologies in the 1980s**: in that case, the image `EXP-1983-08-31-a-i0208` from content item `EXP-1983-08-31-a-i0195` could serve as a useful reference to discover similar articles.
-
+Let's try another query, this time describing a scene: *la cour de récréation* (the school playground). We also test a misspelled version, *la cours de récréation*, a mistake that can easily happen when typing a query:
 
 {/* cell:29 cell_type:code */}
 ```python
-example_image_id = 'EXP-1983-08-31-a-i0208'
-
-example_embedding = client.images.get_embeddings(example_image_id)
-example_embedding[1]
+# Compare both models on a correct and a misspelled query
+for query in ["la cour de récréation", "la cours de récréation"]:
+  for model in ["openclip-768", "siglip2-768"]:
+    query_embedding = client.tools.embed_text(text=query, target="multimodal", model=model)
+    query_results = client.images.find(embedding=query_embedding, date_range=DateRange("1800-01-01", "1950-12-31"), limit=3)
+    print(f"\nquery: {query} | model: {model}")
+    for uid, r in query_results.df.iterrows():
+      print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
 ```
 
-{/* cell:30 cell_type:code */}
-```python
-dino_results = client.images.find(
-  embedding=example_embedding[1],
-  limit=7
-)
-
-# Print the URLs for images similar to the query embeddings
-for uid, r in dino_results.df.head(6).iterrows():
-  if uid != example_image_id:
-    print(f"Result {uid} - link to image CI {r.previewUrl} - type {r['imageTypes.visualContentType']}")
-    if pd.notna(r.get('contentItemId')):
-        print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
-```
+{/* cell:30 cell_type:markdown */}
+> For a query describing a scene, the difference is even clearer. SigLIP 2 finds school playgrounds, even with the misspelled query, while Open-CLIP returns illustrated titles with the correct spelling, and no result at all with the misspelling, once combined with our date filter (without it, Open-CLIP returns unrelated maps and drawings).
 
 {/* cell:31 cell_type:markdown */}
-> We can see that the retrieved images are different, yet they share several key characteristics with our base image: they depict what appear to be mid to late-twentieth-century technologies and show people interacting with them.
-However, the publication dates of the corresponding articles vary widely, ranging from the late 1950s to the mid-1990s. To narrow the results, we can apply a date filter to restrict the search to images published in issues from the mid-1970s to the mid-1990s. We can further refine the query by using the type filter introduced earlier to ensure that people are present in the images.
+# Image-only embeddings with DINOv2
+Let's dive deeper into **image-to-image embeddings**, and search for images similar to one that is of particular interest to us.
+
 
 {/* cell:32 cell_type:markdown */}
-## 2. Searching for similar images with complex filters
+## 1. Searching for similar images from an Impresso image
+Suppose we are interested in studying the **spread of new technologies in the 1980s**: in that case, the image `EXP-1983-08-31-a-i0208` from content item `EXP-1983-08-31-a-i0195` could serve as a useful reference to discover similar articles.
 
 {/* cell:33 cell_type:code */}
 ```python
-# Filter results based on the image content type "Human Representation - Scene" OR "Human Representation - Portrait" AND date range 1975-1995
-filter_results = client.images.find(
-  content_type=OR("Human Representation - Scene", "Human Representation - Portrait"),
-  embedding=example_embedding[1],
-  date_range=DateRange("1975-01-01", "1995-01-01"),
-  limit=7
-)
+example_image_id = 'EXP-1983-08-31-a-i0208'
 
-# Print the URLs for images similar to the query embeddings
-for uid, r in filter_results.df.head(6).iterrows():
-  if uid != example_image_id:
-    print(f"Result {uid} - link to image CI {r.previewUrl} - type {r['imageTypes.visualContentType']}")
-    if pd.notna(r.get('contentItemId')):
-        print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+example_embeddings = client.images.get_embeddings(example_image_id)
+dino_embedding = next(e for e in example_embeddings if e.startswith("dinov2"))
+dino_embedding
 ```
 
-{/* cell:34 cell_type:markdown */}
-## 3. Searching for similar images with an external URL
+{/* cell:34 cell_type:code */}
+```python
+dino_results = client.images.find(
+  embedding=dino_embedding,
+  limit=5
+)
+
+# Print the URLs of the results, skipping our reference image
+for uid, r in dino_results.df.iterrows():
+  if uid != example_image_id:
+    print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
+    if pd.notna(r.get('contentItemId')):
+      print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+```
+
+{/* cell:35 cell_type:markdown */}
+> We can see that the retrieved images are different, yet they share several key characteristics with our base image: they depict what appear to be mid to late-twentieth-century technologies and show people interacting with them.
+However, the publication dates of the corresponding articles vary widely, ranging from the 1960s to the 2000s. We will narrow them down with filters in the last part of this notebook.
+
+{/* cell:36 cell_type:markdown */}
+## 2. Searching for similar images with an external URL
 
 Finally, if we find an image online that fits our research interests, we can also use it directly as input for our search. We simply need to embed the image using the same model — in this case, DINOv2, and then run the same similarity search as before.
 
@@ -371,7 +347,7 @@ For example, from the Wikimedia Commons category “People listening to radios�
 
 > ⚠️ The Impresso API currently rejects large images. If you use your own image, choose a small version (around 250 pixels wide).
 
-{/* cell:35 cell_type:code */}
+{/* cell:37 cell_type:code */}
 ```python
 # Embedding an image from a URL
 import httpx
@@ -390,38 +366,174 @@ external_embedding = client.tools.embed_image(image=response.content, target="im
 external_embedding
 ```
 
-{/* cell:36 cell_type:code */}
+{/* cell:38 cell_type:code */}
 ```python
-# Searching similar images from the embedded image URL
-
-results = client.images.find(
+# Searching images similar to the external image
+external_results = client.images.find(
   embedding=external_embedding,
   limit=5
 )
-
-results
+external_results
 ```
 
-{/* cell:37 cell_type:markdown */}
+{/* cell:39 cell_type:markdown */}
+# Refining searches with filters   
+
+Open-CLIP, SigLIP 2 and DINOv2 searches can all be refined with the filters below.
+Remember: when you combine filters with an embedding search, the filters are applied to the images closest to your query. *With strict filters, you may get fewer results than requested, or even none*.
+
+**Image classification levels and values for filtering**
+
+Each image in Impresso is classified on four levels. Each level can be used as a filter in `client.images.find()`.
+
+**Level 0 – Visual content: Is this a visual content (an image) or not?**
+Filter argument: `visual_content`
+- `image`: The content's page region corresponds to a valid image or illustration.
+- `not_image`: The content's page region does not correspond to a valid image or illustration.
+
+**Level 1 – Technique: Is this image a photograph?**
+Filter argument: `technique`
+- `photograph`: The image is a photograph.
+- `not_photograph`: The image was produced through another technique than photography.
+
+**Level 2 – Communication goal: What is the broad communication goal of the visual content?**
+Filter argument: `communication_goal`
+- `decorative`: Visual elements primarily included for aesthetic purposes rather than conveying direct information.
+- `informative_or_illustrative`: Visuals intended to convey factual information, clarify content, illustrate or support the understanding of an article.
+- `advertising`: Visuals used for advertising products or services with the goal of generating revenue, or for promoting a concept, place, cultural event, etc., without necessarily a monetary goal.
+- `entertainment`: Visual content designed to amuse, engage, or provide leisure to the reader.
+
+**Level 3 – Content type: What can be seen on the image?**
+Filter argument: `content_type`
+- `caricature_humoristic_drawing`: A humorous or satirical drawing, often with exaggerated features. Includes editorial cartoons, standalone joke illustrations, and caricatures.
+- `comic_strip`: A small sequence of illustrated boxes with dialogue bubbles.
+- `illustrated_story`: Serialized stories accompanied by illustrations.
+- `game`: Printed puzzles, riddles, board game layouts, crosswords, or any other recreational game-related illustrations.
+- `graph`: Any visual representation of data, including bar charts, line graphs, pie charts, and statistical plots.
+- `technical_drawing`: Precise, small-scale technical diagrams, including architectural blueprints, engineering schematics, and mechanical drawings.
+- `human_rep_fashion_visual`: Depictions of clothing, accessories, or fashion trends, including fashion sketches and photographs of models.
+- `human_rep_portrait`: Close-up depictions of individual people, including formal portraits of public figures, artistic renderings, and profile illustrations.
+- `human_rep_scene`: Visual content showing people interacting, engaging in activities, or part of larger compositions (e.g., crowds).
+- `scenery_landscape`: Images depicting natural landscapes, cityscapes, or environmental scenes.
+- `map_geological`: A map representing the distribution, nature, and age of rock formations and geological features such as faults and folds.
+- `map_geopolitical`: A map showing territorial boundaries (countries, states, cities), often including political divisions and place names.
+- `map_physical_or_roadmap`: A map showing natural features like mountains, rivers, lakes, and terrain elevation.
+- `map_plan`: A detailed, scaled diagram of a specific area, such as a building, district, small area, city block, or infrastructure layout.
+- `map_weather`: A map that depicts meteorological conditions such as temperature, precipitation, cloud cover, wind patterns, and atmospheric pressure.
+- `weather_infographic`: Infographics visually representing weather conditions without being a geographical map. May include temperature charts, weather symbols, or meteorological indicators.
+- `non_figurative_visual_content`: A visual content made of stylised text (often advertisements).
+- `object`: Image that mainly depicts an object.
+- `ornament_illustrated_title`: Ornamental or illustrated section titles, often used to distinguish different rubrics. May include decorative lettering, figurative elements, or abstract embellishments.
+- `other`: Any visual content that cannot be classified according to the available classes.
+
+{/* cell:40 cell_type:markdown */}
+## 1. Filtering by content type
+
+{/* cell:41 cell_type:code */}
+```python
+# Filter the "radio" search on the content type "object"
+object_results = client.images.find(
+  content_type="object",
+  embedding=kw_embedding,
+  limit=5
+)
+
+# Print the URLs of the results
+for uid, r in object_results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
+  if pd.notna(r.get('contentItemId')):
+    print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+```
+
+{/* cell:42 cell_type:code */}
+```python
+# Filter the "radio" search on two content types: "non_figurative_visual_content" OR "ornament_illustrated_title"
+non_fig_results = client.images.find(
+  content_type=OR("non_figurative_visual_content", "ornament_illustrated_title"),
+  embedding=kw_embedding,
+  limit=5
+)
+
+# Print the URLs of the results
+for uid, r in non_fig_results.df.iterrows():
+  print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
+  if pd.notna(r.get('contentItemId')):
+    print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+```
+
+{/* cell:43 cell_type:markdown */}
+## 2. Filtering by communication goal
+
+Images can also be filtered by their **communication goal**. Let's come back to **tobacco**, a topic that was both heavily advertised and covered in the news, and compare images used for **advertising** with those used to **inform or illustrate**.
+Both text-to-image models understand French queries, and you can choose which one to use in the first line of the cell:
+
+{/* cell:44 cell_type:code */}
+```python
+# Choose the text-to-image model: "openclip-768" or "siglip2-768"
+model = "openclip-768"
+
+# Embed the query with the chosen model
+tobacco_query = "tabac"
+tobacco_embedding = client.tools.embed_text(text=tobacco_query, target='multimodal', model=model)
+
+# Compare "advertising" and "informative_or_illustrative" images for the same query
+for goal in ["advertising", "informative_or_illustrative"]:
+  goal_results = client.images.find(
+    communication_goal=goal,
+    embedding=tobacco_embedding,
+    date_range=DateRange("1800-01-01","1950-12-31"),
+    limit=7
+  )
+  print(f"\n== {goal} ({goal_results.total} images)")
+  for uid, r in goal_results.df.iterrows():
+    print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
+    if pd.notna(r.get('contentItemId')):
+      print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+```
+
+{/* cell:45 cell_type:markdown */}
+## 3. Combining filters: content type and date range
+
+Let’s go back to our DINOv2 search on new technologies. To narrow the results, we can apply a date filter to restrict the search to images published from the mid-1970s to the mid-1990s, and a content type filter to ensure that people are present in the images:
+
+{/* cell:46 cell_type:code */}
+```python
+# Images similar to our reference image, showing people (scene OR portrait), published between 1975 and 1995
+filter_results = client.images.find(
+  content_type=OR("human_rep_scene", "human_rep_portrait"),
+  embedding=dino_embedding,
+  date_range=DateRange("1975-01-01", "1995-01-01"),
+  limit=6
+)
+
+# Print the URLs of the results, skipping our reference image
+for uid, r in filter_results.df.iterrows():
+  if uid != example_image_id:
+    print(f"Result {uid} - link to image CI {image_url(uid, r)} - type {r['imageTypes.visualContentType']}")
+    if pd.notna(r.get('contentItemId')):
+      print(f"       {r.contentItemId} - link to corresponding CI {img_webapp_url(r.contentItemId)}")
+```
+
+{/* cell:47 cell_type:markdown */}
 # Conclusion
 
 Words, pictures, or both: you can now search Impresso's visual archive with any of them.
 
-- **Open-CLIP** turns a text query into an image search across languages.
+- **Open-CLIP** and **SigLIP 2** turn a text query into an image search across languages.
 - **DINOv2** finds images that *look like* a reference image, from Impresso or from the web.
-- **Filters** on image type and date help you narrow down on what matters for your research.
+- **Filters** on image type, communication goal and date help you narrow down on what matters for your research.
 
 > **Takeaway**: embeddings let you search historical images by what they show, not just by the words printed next to them.
 
 **Where to go next?** These searches are a starting point for real research questions: tracing how the same illustration is **reused across newspapers and decades**, following the **visual spread of a technology** like the radio, or building your own image corpus around a theme. Try it with your own queries and images!
 
-{/* cell:38 cell_type:markdown */}
+{/* cell:48 cell_type:markdown */}
 ---
 ## Project and License info
 
 ### Notebook credits [![CreditLogo.png](data:image/png;base64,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)](https://credit.niso.org/)
 
-**Writing - Original draft:**  Roman Kalyakin. **Conceptualization:** Marten Düring. **Software:** Roman Kalyakin. **Writing - Review & Editing**: Pauline Conti, Cao Vy. **Validation:** Marten Düring, Caio Mello. **Datalab editorial board:** Caio Mello (Managing), Cao Vy, Pauline Conti, Emanuela Boros, Marten Düring, Juri Opitz, Martin Grandjean, Estelle Bunout. **Data curation & Formal analysis:** Maud Ehrmann, Emanuela Boros, Pauline Conti, Simon Clematide, Juri Opitz, Andrianos Michail. **Methodology:** Roman Kalyakin. **Supervision:** Marten Düring. **Funding acquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
+**Writing - Original draft:**  Juri Opitz. **Conceptualization:** Juri Opitz, Maud Ehrmann. **Software:** Roman Kalyakin. **Writing - Review & Editing**: Pauline Conti, Cao Vy. **Validation:** Marten Düring, Caio Mello. **Datalab editorial board:** Caio Mello (Managing), Cao Vy, Pauline Conti, Emanuela Boros, Marten Düring, Juri Opitz, Martin Grandjean, Estelle Bunout. **Data curation & Formal analysis:** Maud Ehrmann, Emanuela Boros, Pauline Conti, Simon Clematide, Juri Opitz, Andrianos Michail. **Methodology:** Roman Kalyakin. **Supervision:** Marten Düring. **Funding acquisition:** Maud Ehrmann, Simon Clematide, Marten Düring, Raphaëlle Ruppen Coutaz.
 
 
 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
@@ -448,4 +560,7 @@ All Impresso code is published open source under the [GNU Affero General Public 
 <p align="center">
   <img src="https://github.com/impresso/impresso.github.io/blob/master/assets/images/3x1--Yellow-Impresso-Black-on-White--transparent.png?raw=true" width="350" alt="Impresso Project Logo"/>
 </p>
+
+
+{/* cell:49 cell_type:markdown */}
 

@@ -281,7 +281,7 @@ async function updateOneNotebook(
 export async function updateNotebooks(
   notebookToUpdate?: string,
   force = false,
-): Promise<boolean> {
+): Promise<void> {
   const isGitHubActions = process.env.GITHUB_ACTIONS === "true"
   const nodeEnv = process.env.NODE_ENV || "development"
   let tokenSource = "environment"
@@ -339,7 +339,6 @@ export async function updateNotebooks(
   console.info(
     `\n${bold("Finished")}  ${updated} updated, ${failed} failed, ${skipped} skipped`,
   )
-  return failed === 0 && skipped === 0
 }
 
 if (
@@ -353,12 +352,9 @@ if (
       )
       if (help) {
         console.info(helpText)
-        return true
+        return
       }
       return updateNotebooks(notebookToUpdate, force)
-    })
-    .then((success) => {
-      if (!success) process.exitCode = 1
     })
     .catch((error: unknown) => {
       console.error(
