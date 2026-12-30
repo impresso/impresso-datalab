@@ -158,21 +158,21 @@ export const PlanFeatureTooltipBy: Record<string, Record<string, string>> = {}
 
 export const DataFeatureLabels: Record<string, string> = {
   [DataFeatureMetadata]:
-    "Metadata (bibliographic, descriptive, technical - public and protected domain)",
-  [DataFeatureFacsimiles]: "Facsimiles  - Protected Domain",
-  [DataFeatureFacsimilesPublicDomain]: "Facsimiles - Public domain",
-  [DataFeatureAudio]: "Audio records - Protected Domain",
-  [DataFeatureAudioPublicDomain]: "Audio records - Public Domain",
+    "Metadata (bibliographic, descriptive, technical) - Public and Protected Data Domain",
+  [DataFeatureFacsimiles]: "Facsimiles - Protected Data Domain",
+  [DataFeatureFacsimilesPublicDomain]: "Facsimiles - Public Data Domain",
+  [DataFeatureAudio]: "Audio records - Protected Data Domain",
+  [DataFeatureAudioPublicDomain]: "Audio records - Public Data Domain",
 
-  [DataFeatureTranscripts]: "Transcripts - Protected Domain",
-  [DataFeatureTranscriptsPublicDomain]: "Transcripts - Public Domain",
+  [DataFeatureTranscripts]: "Transcripts - Protected Data Domain",
+  [DataFeatureTranscriptsPublicDomain]: "Transcripts - Public Data Domain",
 
   [DataFeatureImages]:
-    "Images (illustrations, photographs, etc.) - Protected Domain",
+    "Images (illustrations, photographs, etc.) - Protected Data Domain",
   [DataFeatureImagesPublicDomain]:
-    "Images (illustrations, photographs, etc.) - Public Domain",
+    "Images (illustrations, photographs, etc.) - Public Data Domain",
   [DataFeatureSemanticEnrichments]:
-    "Named entities, text reuse clusters, topics, image classification etc.",
+    "Named entities, text reuse clusters, topics, image classification, etc. - Public and Protected Data Domain",
   [DataFeatureSemanticEnrichmentsPublicDomain]:
     "Named entities, text reuse clusters, topics, image classification etc. </br><b>Public Domain</b>",
 }
