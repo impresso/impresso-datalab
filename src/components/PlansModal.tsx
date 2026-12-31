@@ -232,20 +232,34 @@ const PlansModal: React.FC<PlansModalProps> = ({
         ></PlansModalFeatureRow>
         <Row>
           <Col className="pt-1 mb-1 border-top border-dark border-dotted">
+            <h4 className="font-size-inherit mt-2">Semantic Enrichments</h4>
+          </Col>
+        </Row>
+        <PlansModalFeatureRow
+          plans={plans}
+          label={DataFeatureLabels[DataFeatureSemanticEnrichments]}
+          featureIds={[
+            DataFeatureSemanticEnrichments,
+            ExportFeatureSemanticEnrichments,
+          ]}
+          className="PlansModal__hRow"
+        />
+        <Row>
+          <Col className="pt-1 mb-1 border-top border-dark border-dotted">
             <h4 className="font-size-inherit mt-2">Public Data Domain</h4>
           </Col>
         </Row>
         {[
           [
-            DataFeatureFacsimilesPublicDomain,
-            ExportFeatureFacsimilesPublicDomain,
-          ],
-          [DataFeatureAudioPublicDomain, ExportFeatureAudioPublicDomain],
-          [
             DataFeatureTranscriptsPublicDomain,
             ExportFeatureTranscriptsPublicDomain,
           ],
           [DataFeatureImagesPublicDomain, ExportFeatureImagesPublicDomain],
+          [
+            DataFeatureFacsimilesPublicDomain,
+            ExportFeatureFacsimilesPublicDomain,
+          ],
+          [DataFeatureAudioPublicDomain, ExportFeatureAudioPublicDomain],
         ].map(([keyData, keyExport]) => (
           <PlansModalFeatureRow
             key={keyData}
@@ -261,10 +275,10 @@ const PlansModal: React.FC<PlansModalProps> = ({
           </Col>
         </Row>
         {[
-          [DataFeatureFacsimiles, ExportFeatureFacsimiles],
-          [DataFeatureAudio, ExportFeatureAudio],
           [DataFeatureTranscripts, ExportFeatureTranscripts],
           [DataFeatureImages, ExportFeatureImages],
+          [DataFeatureFacsimiles, ExportFeatureFacsimiles],
+          [DataFeatureAudio, ExportFeatureAudio],
         ].map(([keyData, keyExport]) => (
           <PlansModalFeatureRow
             key={keyData}
@@ -274,20 +288,6 @@ const PlansModal: React.FC<PlansModalProps> = ({
             className="PlansModal__hRow"
           />
         ))}
-        <Row>
-          <Col className="pt-1 mb-1 border-top border-dark border-dotted">
-            <h4 className="font-size-inherit mt-2">Semantic Enrichments</h4>
-          </Col>
-        </Row>
-        <PlansModalFeatureRow
-          plans={plans}
-          label={DataFeatureLabels[DataFeatureSemanticEnrichments]}
-          featureIds={[
-            DataFeatureSemanticEnrichments,
-            ExportFeatureSemanticEnrichments,
-          ]}
-          className="PlansModal__hRow"
-        />
       </Container>
     </Page>
   )
